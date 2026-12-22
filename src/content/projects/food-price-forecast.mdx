@@ -1,0 +1,41 @@
+---
+title: Food Price Outlook
+slug: food-price-forecast
+category: Probabilistic Forecasting
+role: Data Science
+year: "2026"
+order: -1
+cover: /food-price-outlook.png
+summary: I tested 5,508 forecasts across six Indonesian staples. Jev beat the seasonal baseline, but its lead over logistic regression was too small to call.
+stack: [Python, pandas, scikit-learn, Jev, JavaScript]
+---
+
+[Explore the interactive dashboard](https://ramdhanhdy.github.io/food-price-forecast/) · [View the code on GitHub](https://github.com/ramdhanhdy/food-price-forecast)
+
+## Would you buy early?
+
+Imagine ordering bird’s eye chili for a restaurant. Buying extra today could protect your margin if prices jump next week. If they stay flat, you’re paying to store a perishable ingredient you might not use.
+
+I framed the decision as a question a buyer could check two weeks later: **Will the national price rise by at least 10% in 14 days?** I tested similar questions about price jumps and drops for two varieties of chili, shallots, chicken, garlic and eggs.
+
+## What could a buyer have known at the time?
+
+I compared four forecasts: the seasonal rate, the rate over the last three years, logistic regression and Jev, an AI decision model. I ran the historical test from January 2021 through November 2026. Only 373 of the 5,508 events occurred, so a forecast that always said “no” would often look right. I used the Brier score instead. It measures how close the forecast probabilities were to the outcomes. Lower is better.
+
+The hardest part was deciding when a price became usable. The cleaning rule needs three later observations to confirm a closing price. I found 234 training examples that crossed a quarterly cutoff before that confirmation. I corrected the timing for training and baseline calculations, allowed for rainfall publication delays and reran the comparison.
+
+## Did the extra complexity pay off?
+
+Jev scored **0.060288**, compared with **0.060711** for logistic regression, **0.062837** for the seasonal rate and **0.064415** for the three-year rate. That puts Jev 4.1% ahead of the seasonal rate on this measure.
+
+Because successive forecasts cover overlapping weeks, I resampled four-week blocks rather than treating each question as independent. The 90% interval for Jev’s score minus logistic regression’s ran from −0.002497 to +0.001605. Either model could have the edge.
+
+One result changed how I read the headline: garlic accounted for about 80% of the statistical model’s net gain over the seasonal rate. A buyer ordering chili needs to see the results for chili.
+
+## How I’d use the result
+
+The dashboard lets buyers choose a commodity, adjust the alert threshold and see how often an alert would have been right. A buyer with limited cold storage might prefer fewer false alarms, even at the cost of missing some price jumps.
+
+This is a historical study, not a live purchasing signal. The models saw different inputs, and Jev may have encountered these years during training. Before paying for a more complex model, I’d log forecasts prospectively and compare the cost of unnecessary purchases with the cost of missed spikes.
+
+[Read the full results and limitations](https://ramdhanhdy.github.io/food-price-forecast/RESULTS.html)
