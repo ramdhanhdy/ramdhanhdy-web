@@ -38,7 +38,13 @@ export const projects = collect(projectMeta, projectBodies)
 
 export const posts = collect(postMeta, postBodies)
   .filter((p) => !p.draft)
-  .sort((a, b) => new Date(b.date) - new Date(a.date));
+  .sort((a, b) => new Date(b.date) - new Date(a.date))
+  .map((p, i) => ({
+    ...p,
+    id: i + 1,
+    year: p.date.slice(0, 4),
+    ...(p.cover ? { image: p.cover } : {}),
+  }));
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug);
 export const getPost = (slug) => posts.find((p) => p.slug === slug);

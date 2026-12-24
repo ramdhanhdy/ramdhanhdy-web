@@ -2,7 +2,6 @@ import { useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { projects } from '../../lib/content';
 import { curtainTransition } from '../../lib/curtain';
 
 gsap.registerPlugin(useGSAP);
@@ -29,19 +28,22 @@ const FRONT_DRAW_Z = 32;
 const FRONT_DRAW_SCALE = 0.01;
 const FRONT_STATE_DURATION = 0.36;
 
-// Seven projects can share the stage at once, while the outermost card still
+// Seven cards can share the stage at once, while the outermost card still
 // disappears exactly at the wrap seam so recycling never becomes visible.
 const FADE_START = 2.5;
 const FADE_END = 3.5;
+// Offset of the front card while the stack is at rest
+const FRONT_OFFSET = 2;
 const FRONT_COMPRESSION_START = -1.5;
 const FRONT_SPACING = 0.65;
 
-const getCardOpacity = (offset) => {
+const getCardOpacity = (offset, frontFadeEnd = FADE_END) => {
   const distance = Math.abs(offset);
+  const fadeEnd = offset < 0 ? frontFadeEnd : FADE_END;
   if (distance <= FADE_START) return 1;
   const fadeProgress = Math.min(
     1,
-    (distance - FADE_START) / (FADE_END - FADE_START)
+    (distance - FADE_START) / (fadeEnd - FADE_START)
   );
 
   // The outgoing back card holds longer; the recycled front card returns
@@ -51,12 +53,18 @@ const getCardOpacity = (offset) => {
     : (1 - fadeProgress) ** 3;
 };
 
-export default function Overview3D() {
+// Shared by Work (projects) and Blog (posts). `items` must be a stable list
+// from src/lib/content.js; cards open `${basePath}/${slug}`. `startAtFirst`
+// opens with the first item at the front instead of centered in the stack, and
+// fades the outgoing card out fully so it never shows through that first item.
+export default function Overview3D({ items, basePath, startAtFirst = false }) {
+  const initialScroll = startAtFirst ? FRONT_OFFSET - (items.length - 1) / 2 : 0;
+  const frontFadeEnd = startAtFirst ? FRONT_OFFSET + 1 : FADE_END;
   const navigate = useNavigate();
   const containerRef = useRef(null);
   const stackRef = useRef(null);
-  const scrollPos = useRef(0);           // virtual scroll accumulator
-  const targetScroll = useRef(0);        // target (for smooth lerp)
+  const scrollPos = useRef(initialScroll); // virtual scroll accumulator
+  const targetScroll = useRef(initialScroll); // target (for smooth lerp)
   const cardEls = useRef([]);
   const rafId = useRef(null);
   const touchY = useRef(null);
@@ -65,10 +73,10 @@ export default function Overview3D() {
   // Per-card hover factor (0..1). The rAF layout loop owns every transform,
   // so hover is folded into the layout math instead of tweening the element
   // directly (which the loop would overwrite each frame).
-  const hoverAmts = useRef(projects.map(() => ({ v: 0 })));
+  const hoverAmts = useRef(items.map(() => ({ v: 0 })));
   // Front-card ownership also needs an animated factor. A boolean switch would
   // jump a hovered card 240px the instant scrolling changes its stack rank.
-  const frontAmts = useRef(projects.map(() => ({ v: 0 })));
+  const frontAmts = useRef(items.map(() => ({ v: 0 })));
   const frontIndexRef = useRef(null);
 
   // Position all cards based on the current virtual scroll offset
@@ -98,7 +106,7 @@ export default function Overview3D() {
     // the camera. This matches the card the eye reads as the top of the deck,
     // while excluding cards that have already faded out near the camera.
     const frontIndex = offsets.reduce((closestIndex, offset, i) => {
-      if (getCardOpacity(offset) < 0.3) return closestIndex;
+      if (getCardOpacity(offset, frontFadeEnd) < 0.3) return closestIndex;
       if (closestIndex === -1 || offset < offsets[closestIndex]) return i;
       return closestIndex;
     }, -1);
@@ -167,7 +175,7 @@ export default function Overview3D() {
       const compX = Math.atan2(yShift, depth) * DEG;
 
       // Smooth opacity fading at the absolute front and back of the queue
-      const opacity = getCardOpacity(offset);
+      const opacity = getCardOpacity(offset, frontFadeEnd);
 
       const hover = hoverAmts.current[i]?.v ?? 0;
       const front = frontAmts.current[i]?.v ?? 0;
@@ -198,7 +206,7 @@ export default function Overview3D() {
         scale: 1 + hover * drawScale,
       });
     });
-  }, []);
+  }, [frontFadeEnd]);
 
   useGSAP(() => {
     cardEls.current = gsap.utils.toArray('.tunnel-card');
@@ -324,7 +332,7 @@ export default function Overview3D() {
       didTouchMove.current = false;
       return;
     }
-    curtainTransition(() => navigate(`/work/${slug}`));
+    curtainTransition(() => navigate(`${basePath}/${slug}`));
   };
 
   return (
@@ -352,10 +360,10 @@ export default function Overview3D() {
           height: `${CARD_H}px`,
         }}
       >
-        {projects.map((project, index) => (
+        {items.map((item, index) => (
           <div
-            key={project.id}
-            onClick={() => handleCardClick(project.slug)}
+            key={item.id}
+            onClick={() => handleCardClick(item.slug)}
             onMouseEnter={(e) => handleCardEnter(index, e.currentTarget)}
             onMouseLeave={(e) => handleCardLeave(index, e.currentTarget)}
             className="tunnel-card absolute cursor-pointer group"
@@ -376,13 +384,13 @@ export default function Overview3D() {
               {/* Card face — clipping/rounding lives here so the callout can overflow the card */}
               <div
                 className={`relative w-full h-full rounded-xl overflow-hidden border border-white/[0.08] shadow-2xl light:shadow-[0_2px_4px_rgba(23,25,20,0.05),0_18px_42px_rgba(23,25,20,0.11)] ${
-                  project.image
+                  item.image
                     ? ''
                     : 'transition-colors duration-500 light:group-hover:border-neon/40'
                 }`}
                 style={{ transform: 'translateZ(0)' /* Mitigate Chrome/Safari border-radius rendering bugs */ }}
               >
-              {project.image ? (
+              {item.image ? (
                 <>
                   {/* Depth overlay — a media surface, so the scrim stays dark
                       in both themes (images don't invert with the page) */}
@@ -390,11 +398,11 @@ export default function Overview3D() {
                   {/* Permanent contrast behind titles on bright cover art */}
                   <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-scrim/90 via-scrim/45 to-transparent z-10 pointer-events-none" />
 
-                  {/* Project image */}
+                  {/* Cover image */}
                   <img
-                    src={project.image}
-                    alt={project.title}
-                    className={`${project.coverFit === 'contain' ? 'object-contain' : 'object-cover'} w-full h-full`}
+                    src={item.image}
+                    alt={item.title}
+                    className={`${item.coverFit === 'contain' ? 'object-contain' : 'object-cover'} w-full h-full`}
                     loading="eager"
                     decoding="async"
                     width={CARD_W}
@@ -404,13 +412,13 @@ export default function Overview3D() {
                   {/* Bottom-left text overlay */}
                   <div className="absolute bottom-5 left-6 z-20 flex flex-col gap-1">
                     <h2 className="text-xl font-semibold text-onmedia drop-shadow-lg">
-                      {project.title}
+                      {item.title}
                     </h2>
                   </div>
 
                   {/* Year badge */}
                   <div className="absolute bottom-5 right-6 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                    <span className="text-xs text-onmedia/60 font-mono">{project.year}</span>
+                    <span className="text-xs text-onmedia/60 font-mono">{item.year}</span>
                   </div>
                 </>
               ) : (
@@ -432,24 +440,26 @@ export default function Overview3D() {
                   {/* Neon diamond mark */}
                   <div className="relative z-20 w-2 h-2 rotate-45 bg-neon mb-2" />
 
-                  {/* Project title — the hero */}
+                  {/* Title — the hero */}
                   <h2 className="relative z-20 text-3xl md:text-4xl font-semibold tracking-tight text-white text-center leading-tight">
-                    {project.title}
+                    {item.title}
                   </h2>
 
                   {/* Category + role in mono */}
                   <div className="relative z-20 flex flex-col items-center gap-1">
                     <span className="font-mono text-xs uppercase tracking-[0.2em] text-neon/80">
-                      {project.category}
+                      {item.category}
                     </span>
-                    <span className="font-mono text-xs uppercase tracking-widest text-zinc-500">
-                      {project.role}
-                    </span>
+                    {item.role && (
+                      <span className="font-mono text-xs uppercase tracking-widest text-zinc-500">
+                        {item.role}
+                      </span>
+                    )}
                   </div>
 
                   {/* Year badge */}
                   <div className="absolute bottom-5 right-6 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                    <span className="text-xs text-zinc-400 font-mono">{project.year}</span>
+                    <span className="text-xs text-zinc-400 font-mono">{item.year}</span>
                   </div>
                 </div>
                 </>
@@ -490,13 +500,13 @@ export default function Overview3D() {
                 />
               </svg>
               <div
-                className="callout-label absolute right-0 top-[18px] -translate-y-1/2 opacity-0 min-w-[218px] bg-black/90 backdrop-blur-sm border border-neon/50 px-3 py-2 font-mono whitespace-nowrap light:shadow-[0_12px_32px_-8px_rgba(28,27,23,0.18)]"
+                className="callout-label absolute right-0 top-[18px] -translate-y-1/2 opacity-0 w-max min-w-[218px] max-w-[280px] bg-black/90 backdrop-blur-sm border border-neon/50 px-3 py-2 font-mono whitespace-nowrap light:shadow-[0_12px_32px_-8px_rgba(28,27,23,0.18)]"
               >
-                <span className="block text-[11px] font-semibold tracking-[0.06em] text-white">
-                  {project.title}
+                <span className="block whitespace-normal text-[11px] font-semibold tracking-[0.06em] text-white">
+                  {item.title}
                 </span>
                 <span className="mt-1 block text-[9px] uppercase tracking-[0.2em] text-neon">
-                  0{project.id} · {project.category}
+                  {String(item.id).padStart(2, '0')} · {item.category}
                 </span>
               </div>
               </div>

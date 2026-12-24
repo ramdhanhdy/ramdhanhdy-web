@@ -101,7 +101,11 @@ Key facts:
 
 ---
 
-## 3. Overview3D — the 3D card carousel (`/`)
+## 3. Overview3D — the 3D card carousel (`/` and `/blog?view=overview`)
+
+Work passes `items={projects}`; Blog passes `items={posts}` with `startAtFirst`,
+which opens on the newest post and ends the front fade at offset `-3` instead of
+`-3.5`. Changes here affect both pages, so verify both.
 
 **File:** `src/components/work/Overview3D.jsx`. The most complex file in the
 repo. Read the whole file before editing it.
@@ -322,6 +326,9 @@ swaps instantly.
 ---
 
 ## 6. Blog list — Framer Motion stagger (`/blog`)
+
+The list is the default view. `ViewToggle` switches to the 3D cards (§3) at
+`/blog?view=overview`.
 
 **File:** `src/pages/Blog.jsx` — the ONLY Framer Motion consumer.
 

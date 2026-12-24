@@ -6,7 +6,7 @@
 /                    → Work (Overview3D carousel or IndexList, toggled by ?view=)
   /work/:slug        → ProjectDetail (case study)
   /about             → About
-  /blog              → Blog (post list)
+  /blog              → Blog (post list; ?view=overview shows 3D cards)
   /blog/:slug        → PostDetail
   /contact           → Contact
   *                  → NotFound (also rendered inline by detail pages for unknown slugs)

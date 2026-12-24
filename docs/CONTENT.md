@@ -105,6 +105,8 @@ date: "2025-11-20"                               # required — ISO date string,
 summary: >-                                      # required — one-line description
   Demos are easy. Knowing whether an agent actually works is the hard,
   unglamorous part.
+category: AI Evaluation                          # label on the 3D card
+cover: /my-cover.png                             # optional — 3D card image
 draft: false                                     # optional — true hides it
 ---
 ```
@@ -114,8 +116,12 @@ draft: false                                     # optional — true hides it
 - **`slug`** must be unique across all posts.
 - **`date`** must be an ISO date string (`YYYY-MM-DD`). Used for sorting
   (newest first) and for the year display in the Blog list.
-- Posts do **not** have `order`, `cover`, `category`, `role`, `year`, or
-  `stack` fields — those are project-specific.
+- **`category`** is the short label on the post's 3D card (`/blog?view=overview`).
+- **`cover`** is optional: a `public/` image for the 3D card, cropped to about
+  3:2. Without it the card shows the title and category as text.
+- `year` and `id` are derived from the date and order in `src/lib/content.js`.
+- Posts do **not** have `order`, `role`, or `stack` fields — those are
+  project-specific.
 
 ## MDX body rules
 

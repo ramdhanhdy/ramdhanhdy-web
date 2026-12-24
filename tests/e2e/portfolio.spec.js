@@ -57,6 +57,28 @@ test('blog list opens a rendered post body through its real anchor', async ({ pa
   await expectDetailBody(page);
 });
 
+test('blog overview shows every post as a 3D card, newest in front, and opens posts', async ({ page }) => {
+  await page.goto('/blog');
+  await expect(page.locator('a[href^="/blog/"]').first()).toBeVisible();
+  const postCount = await page.locator('a[href^="/blog/"]').count();
+  const newestTitle = await page.locator('a[href^="/blog/"] h2').first().innerText();
+
+  await page.getByRole('button', { name: 'Overview' }).click();
+  await expect(page).toHaveURL(/\/blog\?view=overview$/);
+  const cards = page.locator('.tunnel-card');
+  await expect(cards).toHaveCount(postCount);
+
+  const front = await cards.evaluateAll((elements) => elements
+    .filter((element) => Number(getComputedStyle(element).opacity) >= 0.3)
+    .sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex))[0]
+    .querySelector('h2').textContent.trim());
+  expect(front).toBe(newestTitle);
+
+  await cards.first().dispatchEvent('click');
+  await expect(page).toHaveURL(/\/blog\/[a-z0-9-]+$/);
+  await expectDetailBody(page);
+});
+
 test('unknown detail slugs render the shared 404 page', async ({ page }) => {
   for (const route of ['/work/not-a-real-project', '/blog/not-a-real-post']) {
     await page.goto(route);

@@ -63,6 +63,8 @@ After ANY change, verify the features nearby. Full context for each item is in
       scroll; neon progress bar on the right tracks scroll.
 - [ ] **Blog (`/blog`)** — posts stagger in with Framer Motion; titles turn neon
       on hover; clicking opens the post.
+- [ ] **Blog / Overview (`/blog?view=overview`)** — same 3D card stack as Work,
+      newest post in front; clicking a card opens the post.
 - [ ] **Detail pages (`/work/:slug`, `/blog/:slug`)** — content renders from
       MDX; prev/next (work) navigation works; unknown slug shows the 404.
 - [ ] **Scroll masks** — on every scrollable page, content fades out under the
