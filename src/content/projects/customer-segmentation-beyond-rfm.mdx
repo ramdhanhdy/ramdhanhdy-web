@@ -5,97 +5,51 @@ category: Customer Analytics
 role: Data Science
 year: "2023"
 order: 7
-cover: /customer-segmentation-rfm-generation.png
-summary: Expanded a six-tier RFM model into eight actionable customer groups by combining purchase behavior, demographics, and campaign engagement.
+cover: /customer-segmentation-beyond-rfm-cover.png
+summary: Sorting a shop's customers into eight detailed groups found about as many takers for an offer as a simple purchase ranking did. Knowing who has children at home found a third more.
 stack: [Python, pandas, UMAP, HDBSCAN, Optuna]
 ---
 
-## Context
+A shop that ranks customers by what they buy would treat the two people above as the same customer. One was born in 1989 and is married with a young child at home. The other was born in 1951 and is single with a teenager. Each made 21 purchases, they spent 684 and 688, and they last bought 42 and 45 days ago. Both are real rows in a public dataset of one shop's customers.
 
-RFM segmentation gave the marketing team a useful view of customer value, but
-not enough context to personalize a campaign. Two customers could share the
-same recency, frequency, and monetary profile while differing substantially in
-age, income, household structure, and response behavior.
+That kind of ranking is known as RFM, short for recency, frequency and monetary value: how recently, how often and how much someone buys. The version I used ranks people on the first two. I wanted groups that also reflect who the customers are. So I gave a grouping algorithm 11 facts about each of 2,193 customers, including their purchase rank, age, income and whether they have children at home. It returned eight groups, and the two people above landed in different ones.
 
-That limitation was visible in a dataset of 2,240 retail customers. The six RFM
-tiers identified large commercial groups such as 712 Champions and 598 Can't
-Lose customers. Yet their demographic composition varied in ways the labels did
-not explain. Generation and RFM tier were statistically related
-(`χ² = 101.49`, `p < 0.001`), but the small effect size (`Cramér's V = 0.11`)
-showed that RFM alone captured little of the demographic variation.
+I then checked whether the groups help with a practical job: choosing who should get an offer.
 
-The business question therefore changed from **"Who is valuable?"** to **"What
-kind of valuable customer is this, and how should we engage them?"**
+## The eight groups are mostly purchase habits and birth year
 
-## Approach
+![Bar chart of the share of each group that accepted the latest offer, against 15% for all customers. Best and occasional customers born 1983 to 1996: 27%. Best customers born 1967 to 1982: 23%. Best plus some occasional customers born 1940 to 1966: 19%. Occasional customers from the last 40 days born 1967 to 1982: 18%. Lapsed customers born 1967 to 1996: 9%. Lapsed customers born 1940 to 1966: 8%. Occasional customers from the last 40 days born 1940 to 1966: 8%. Occasional customers from 40 to 60 days ago born 1967 to 1996: 7%.](/customer-segmentation-beyond-rfm-groups.png)
+*Share of each group that accepted the shop's latest offer. "Best" customers bought in about the last 60 days and are in the top 60% by number of orders. "Occasional" customers bought as recently but order less. "Lapsed" customers have been away for about 60 days or more.*
 
-I developed the analysis in three stages:
+Although the algorithm saw 11 facts, two of them are enough to recreate its groups for 98% of customers: purchase rank and birth year. I worked that out from the group totals the project saved. A shop could sort people this way in a spreadsheet, with no algorithm at all.
 
-1. **Build a reliable customer view.** I audited missing values, duplicates,
-   invalid records, zero-variance fields, and extreme outliers. After removing
-   45 implausible observations, I engineered age, generation, household
-   structure, customer tenure, campaign engagement, total purchases, total
-   spending, spend per purchase, and RFM scores.
-2. **Select features for distinct business signals.** Pearson correlation and
-   Cramér's V exposed redundant inputs. I retained 11 mixed-type features that
-   balanced independence with commercial relevance: RFM tier, generation,
-   income band, campaign response, parent and widow status, recency score, age,
-   engagement rate, tenure, and spend per purchase.
-3. **Find stable groups in mixed data.** UMAP created a joint representation of
-   numerical and categorical behavior, then HDBSCAN identified dense customer
-   groups without requiring a preset number of clusters. A 300-trial Optuna
-   search tuned the density parameters against DBCV, a clustering-quality
-   metric designed for irregular cluster shapes.
+The project did not save which group each customer was in, so from here on "the eight groups" means the version recreated from those two facts.
 
-The selected model produced **eight clusters with 100% customer coverage and a
-DBCV score of 0.73**. That combination indicated well-separated groups without
-discarding customers as noise.
+## Purchase ranking plus children at home found more buyers than the eight groups
 
-![Eight customer groups identified through UMAP and HDBSCAN, with full coverage and a DBCV score of 0.73.](/customer-segmentation-clusters.png)
+Overall, 15% of customers accepted the latest offer. Suppose the shop could send it to only 500 of them. This is how many would have said yes under four ways of choosing:
 
-## Evidence
+![Bar chart of acceptances among 500 customers chosen four ways. Picked at random: 74. The eight groups: 113. Purchase ranking: 111. Purchase ranking plus children at home: 148.](/customer-segmentation-beyond-rfm-offers.png)
+*Acceptances per 500 offers, averaged over 50 rounds. In each round, the ranking was set using four fifths of the customers and tested on the rest.*
 
-The new groups preserved the commercial signal from RFM while adding the
-demographic context required for differentiated messaging:
+The eight groups did about as well as the plain purchase ranking. Adding one yes-or-no fact to that ranking, whether there are children at home, raised the count from 111 to 148. The likely range for that gain is 15 to 47 extra acceptances. I picked this fact after looking at the data, so expect a smaller gain with other customers.
 
-- **High-value loyalists (35.0%)** split into two Champion groups: older Baby
-  Boomers with median age 66 and income of $62,000, and Generation X customers
-  with median age 49 and income of $62,882.
-- **Reactivation audiences (40.0%)** separated Can't Lose customers into an
-  older, higher-income group (median age 65; income $56,129) and a younger
-  Generation X group (median age 47; income $46,098).
-- **New-customer audiences (12.6%)** distinguished Baby Boomers from Generation
-  X customers, revealing different income and life-stage profiles behind the
-  same RFM label.
-- **Emerging value (5.8%)** isolated a lower-income Generation X group whose
-  dominant RFM profile was Promising rather than combining it with established
-  high-value customers.
-- **Younger champions (6.6%)** surfaced as a predominantly Millennial,
-  non-parent group with a median age of 36, a profile hidden inside the broader
-  Champion tier.
+The difference is widest among the best customers. Those with no children at home accepted 38% of the time (112 of 292), against 15% of those with children (74 of 485). Part of that is spending, since the households without children spent more. When I split the best customers into four spending bands and gave each band equal weight, the gap was 30% to 15%.
 
-Campaign behavior added a clear timing signal. Recent high spenders, defined as customers
-who had purchased within 14 days and spent between $1,253 and $2,525, showed a
-56% response rate. Among similarly high-spending customers whose last purchase
-was 19–39 days earlier, response fell to 42%; for customers inactive for 79–99
-days, the best-performing spend band reached only 18%.
+The algorithm had this fact too, but its large groups mix both kinds of household.
 
-## Outcome
+## What a shop could take from this
 
-The analysis turned six broad value tiers into eight addressable audiences and
-a more practical campaign framework:
+- **Start with the purchase ranking.** It needs only a date and a customer name or number on each order, and it found 111 takers where random picking found 74.
+- **Add one question about the household** if customers are willing to answer it, and check whether it separates buyers in your own records.
+- **Try it on a small offer first.** These figures come from one past campaign at one shop, so they show who said yes there. Your customers may differ.
 
-- Protect the two Champion groups with loyalty benefits and premium cross-sell,
-  while adapting creative to their different generations.
-- Treat the two Can't Lose groups as separate reactivation programs rather than
-  sending one generic win-back offer.
-- Give new customers cohort-specific onboarding and measure movement into
-  higher-value groups over time.
-- Prioritize recent high spenders when campaign responsiveness is strongest,
-  then change the offer or channel as recency declines.
+## How the groups were made
 
-This project produced a targeting strategy, not a claim of incremental revenue.
-The source is a public customer-personality dataset, and customer lifetime value
-was not available. Before production use, the segment definitions should be
-tested for stability on newer data and their campaign recommendations validated
-through controlled experiments.
+The algorithm combines UMAP, which places similar customers close together, and HDBSCAN, which finds the dense clusters. I tried 300 settings, and the best-scoring one changed the first result only by splitting one group of older customers in two.
+
+The 11 inputs were purchase rank, recency score, generation, age, income band, spend per purchase, time as a customer, children at home, widowed or not, answer to the latest offer, and share of all six offers accepted. Purchase behaviour and birth year each went in twice, which probably helped them dominate.
+
+Two of the inputs were customers' answers to offers, including the latest one. An algorithm that has seen those answers can't be tested fairly on them. The recreated groups used in the offer comparison don't have that problem, because they rely only on purchase rank and birth year.
+
+[Code and notebooks on GitHub](https://github.com/ramdhanhdy/Optimizing_Customer_Segmentation) · [Dataset on Kaggle](https://www.kaggle.com/datasets/imakash3011/customer-personality-analysis)

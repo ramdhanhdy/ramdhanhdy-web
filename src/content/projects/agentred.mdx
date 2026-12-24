@@ -1,50 +1,67 @@
 ---
 title: AgentRed
 slug: agentred
-category: Multi-Agent Orchestration
+category: Job Market Analysis
 role: System Design
 year: "2026"
 order: 5
-summary: MapReduce-style parallel AI agents that scrape job postings, extract demand signals, and merge them into a ranked opportunity report.
-stack: [Python, LangGraph, EXA API, OpenRouter]
+cover: /agentred-cover.png
+summary: AgentRed collects remote job ads, then has an AI model find the needs that keep coming up and suggest products to meet them.
+stack: [Python, Pydantic, Exa API, OpenRouter]
 ---
 
-## Context
+Job ads describe work that companies are ready to pay for. AgentRed is a personal project that gathers them from remote job boards and asks an AI model to turn the needs they share into ideas for new products.
 
-Understanding what the market wants to build next requires reading hundreds of
-job postings across multiple platforms. A single analyst reading sequentially
-loses context, misses patterns, and produces a report that's already outdated.
-The bottleneck isn't access to data; it's the ability to process it at scale.
+On 25 December 2026 I ran it on 354 live ads with Particle-1, a free AI model. It took about 40 minutes, cost nothing and returned ten ranked ideas. I then checked those ideas against the ads.
 
-## Approach
+[View the code on GitHub](https://github.com/ramdhanhdy/agentred)
 
-AgentRed applies the MapReduce paradigm to market research:
+## Five of the ten product ideas
 
-1. **Collect**: Scrape job postings from Upwork, Fiverr, Himalayas, and
-   Jobicy (700+ posts per run).
-2. **Partition**: Split into batches of ~50 posts, shuffled across sources
-   to avoid source bias.
-3. **Map**: Each mapper agent gets an isolated context window and a structured
-   brief. It independently extracts demand signals: skills, tools, pain points,
-   automation potential, and budgets.
-4. **Reduce**: A reducer agent clusters signals across all batches, resolves
-   conflicts, and ranks opportunities by demand score.
-5. **Report**: Markdown, DOCX, and JSON output with ranked opportunities and
-   evidence from the source postings.
+These five show the range, from the top of the ranking to the bottom. For each idea, the model says how many ads support it and lists some of them. Where the list is shorter than the number, the rest can’t be checked.
 
-The MapReduce split isn't just parallelism; it's context isolation. Each
-mapper sees only its batch, so it can focus on extraction without being biased
-by earlier findings. The reducer's job is to find the signal across all mappers.
+- **1st: a platform for running AI agents**, programs that carry out multi-step tasks. The model says 45 ads support it and lists 10.
+- **3rd: ready-made automations for small businesses**, such as sorting sales leads or handling invoices. It says 20 and lists 9.
+- **4th: a web scraping service** that keeps collecting data when websites change or block it. It says 18 and lists 12.
+- **8th: ready-made connectors** between AI models and company systems. It says 8 and lists all 8.
+- **10th: a tool that writes software tests.** It says 6 and lists all 6.
 
-## Evidence
+## Tracing the top idea back to a job ad
 
-- 700+ job postings processed per run across 4 platforms
-- Parallel mapper agents with isolated context windows
-- Structured output: skills, tools, pain points, budgets, automation potential
-- Triple format output: Markdown + DOCX + JSON
+AgentRed splits the ads into six groups. For each group, the model notes the tools employers name, the problems they want solved, any pay, and which ads ask for the same thing. A final request combines the notes and ranks the ideas.
 
-## Outcome
+One of the ten ads named for the top idea is for an “Applied AI Engineer - AI Finance Agent” at Bjak, an insurance platform in Southeast Asia. It says:
 
-AgentRed turns market research from a sequential reading task into a parallel
-extraction pipeline. The ranked opportunity report answers "what should I
-build?" with evidence from real demand signals, not guesswork.
+> We need builders who can use AI to automate real workflows, improve products, reduce manual work and make financial services easier for users and teams.
+
+The ad shows that Bjak wants to hire someone to build AI agents. It does not say that Bjak would buy a platform for running them. The model made that jump.
+
+## The list is better at showing demand than at choosing products
+
+The list is a fair summary of the skills these ads ask for, and every ad it names is real. As product advice, most of it is generic. AgentRed had searched for “AI agent”, “web scraping”, “API integration” and “Claude”, among other terms, and all four came back as ideas.
+
+The details need checking too:
+
+- **Sellers counted as demand.** The report rates competition for the connectors idea as low. One of its eight ads is from Nango, which already connects AI agents to other systems and says it has more than 700 paying customers. Four of the 12 ads named for the scraping idea are from Oxylabs and Zyte, which sell web scraping.
+- **Wrong pay.** An Oxylabs ad offers a salary from 3,300 euros a month. AgentRed saved it with a dollar sign, and the report lists it as a fixed-price contract.
+- **Loose quotes.** The report puts 19 phrases in quotation marks to explain the demand. Only four appear word for word in the saved ads.
+
+## One job was counted more than once
+
+The Bjak job was saved four times, because it was listed separately for Germany, Japan, Sweden and the United States. AgentRed recognised a repeat only by an ID made from the listing’s address, and each copy had its own.
+
+All four copies were counted in the model’s notes. Two of them are among the ten ads named for the top idea, so that idea really has nine different jobs behind its ten examples. The same two copies also support the 7th idea, a tool for testing AI output.
+
+The model had noticed. It read that pair together in group 5, and its comments on the group say “Duplicate job posts detected”. It counted them both anyway, and AgentRed did not pass those comments to the final request.
+
+In this run the repeats probably did little harm. Without them, the top idea would still have the most ads by the model’s own count, and every idea would keep the minimum of two. The model decides the ranking itself, so only another run could show whether it would change.
+
+## What I changed after this run
+
+AgentRed now compares ads before it counts them. If two ads come from the same company, share the same saved text and have similar titles, it keeps one and records the countries of the others. On the same 354 ads, this removes 17 extra copies and leaves 337. Three of the 17 are Bjak’s.
+
+Matching text alone would have gone too far. The voice AI company Deepgram opens its ads with the same long introduction, so a research job and a sales job looked identical in the part AgentRed saves. Comparing the titles keeps them apart.
+
+The final request now also receives the model’s comments on each group, including any repeats it noticed. Pay from Himalayas, the board that listed the Oxylabs job, keeps its original currency and is marked as a salary.
+
+I have not repeated the full run since these changes, so the ideas above come from the earlier version. If you count job ads yourself, compare the wording and the titles first.

@@ -5,39 +5,63 @@ category: LLM Evaluation
 role: Evaluation Engineering
 year: "2026"
 order: 6
-cover: /reasoning-recurrence-raw-frequency.png
-summary: A reproducible evaluation harness that turns provider claims into defensible decisions about answer quality, response time, and uncertainty.
-stack: [Python, asyncio, httpx, scipy, pytest]
+cover: /glmsbench-wait-times.png
+summary: GLM-5.2 is an AI model sold by its maker, Z.ai, and by another company, Umans. I asked both the same 100 questions. The answers matched, but in this test Umans usually took longer.
+stack: [Python, asyncio, httpx, pydantic, pytest]
 ---
 
 import TransitionLink from '../../components/TransitionLink';
 
-## Context
+GLM-5.2 is an AI model that writes answers to questions, like the ones behind ChatGPT. Z.ai makes it and sells access to it. Umans is a separate company that runs AI models made by others on its own computers and sells access to those. A buyer has to trust that the same model name means the same service, so I built GLMsBench as a personal project to compare the two.
 
-When two services advertise the same model, a buyer still has to choose which route to put in front of people. The model name alone can't tell you whether requests finish promptly, answers arrive in a usable format, or a cheap plan stays cheap under real demand. GLMsBench exists to make that choice testable.
+I asked 100 multiple-choice science questions twice through each company, which gives 200 pairs of replies. In 193 pairs both companies gave an answer, and all 193 matched. On two questions they even picked the same wrong option, both times. In the other seven pairs, at least one reply came back blank.
 
-Its first case compared GLM-5.2 through the official Z.ai API against an experimental $50 unlimited-token plan from Umans. That plan has since been discontinued, so this is a case study in how to evaluate a provider, not a buying recommendation. The companion <TransitionLink to="/blog/when-similar-benchmarks-hide-different-reasoning">benchmark and reasoning-trace article</TransitionLink> reports the results; this page covers how the comparison was built.
+The wait differed more. A typical (median) reply took 13.7 seconds from Umans and 5.8 from Z.ai, and 56 of Umans' 200 replies took more than 30 seconds, compared with one of Z.ai's.
 
-## Approach
+The same question could also be slow once and quick the next time:
 
-The main run sent the same 100 ARC-Challenge science questions through each route twice, for 400 requests at temperature zero with a 1,200-token completion cap. Matching the questions and settings removes the easy explanations for a route-to-route difference.
+<dl>
+  <dt>Question</dt>
+  <dd>The period of rotation for Earth is: A. 24 hours, B. 28 days, C. 13 weeks, D. 1 year</dd>
+  <dt>Umans</dt>
+  <dd>Answered A after 106.5 seconds, one of its seven replies that took over 100. Asked again, it answered A after 3.6 seconds.</dd>
+  <dt>Z.ai</dt>
+  <dd>Answered A after 2.5 seconds. Asked again, it answered A after 2.9 seconds.</dd>
+</dl>
 
-The runner records timings, tokens, retries, backoff, rate limits, and failures alongside every response, including answers that can't be extracted. That distinction drives two separate metrics: **answer agreement**, which only compares cases where both routes returned a readable answer, and **strict task success**, which also counts unreadable, truncated, and wrong answers as failures. A service can agree on readable answers while still failing users more often. Latency is reported as median and p95, with retries and backoff recorded separately so a wait can be explained, not just measured.
+[Code and saved replies on GitHub](https://github.com/ramdhanhdy/GLMsBench) · <TransitionLink to="/blog/when-similar-benchmarks-hide-different-reasoning">Full results, plus a study of the model's reasoning</TransitionLink>
 
-The two passes of a question are repeat observations, not two new questions. Output-length inference averages the passes within each provider-question pair first, then compares the 100 matched questions. Counting all 400 requests as independent evidence would make the result look more certain than it is.
+## The gap in waiting time was much smaller in an earlier trial
 
-The statistics ask two different questions. A paired **95% confidence interval** on per-question differences looks for evidence of a gap. **Equivalence tests** at tolerances of ±15 and ±30 output tokens look for evidence that any gap is small enough to ignore. If the interval doesn't fit inside the tolerance, the answer is unresolved, not "equal" and not necessarily "different." The tolerance itself is a business decision; token count is only one proxy for it.
+Before the main run I did a trial with the first 30 questions. The typical wait was 5.7 seconds at Umans and 4.9 at Z.ai, although six of Umans' 60 replies still took more than 30 seconds. In the main run, the typical wait on those same questions was 19.9 seconds at Umans and 5.0 at Z.ai.
 
-## Follow-up analysis
+The saved replies don't show what slowed Umans down. The two runs also differed in how long a reply could be, which the next section explains. Z.ai had the same change and its typical wait barely moved.
 
-A second study applied the same skepticism to observational data: 18 retained coding-agent reasoning traces across two tools with different recording rules. More recorded text means more chances to observe repeated reasoning, so a raw percentage by provider would confound the route with how much was kept. **Wilson intervals** put uncertainty around small-group rates, a **length-adjusted model** compares recurrence while accounting for exposure, and a **time-to-event model** checks whether the finding survives moving the detection window.
+## A short reply limit made the model look worse
 
-Those checks can expose a misleading comparison, but they can't turn observational traces into a randomized trial. Tasks, tools, and retention rules still differ.
+GLM-5.2 thinks before it answers, and the thinking counts toward the maximum length of a reply. If it reaches the limit while still thinking, the reply comes back blank.
 
-## Outcome
+In the trial, I set the limit at 300 tokens (a token is a word or part of one). Umans got 48 of 60 replies right and Z.ai got 52. Every miss was a blank. In the main run I raised the limit to 1,200 tokens, and the same questions gave 59 and 60 correct.
 
-The deliverable is the harness: an async runner, provider adapters, benchmark loaders, normalized request records, item-level quality reports, plots, and tests. It keeps failures and timing detail in the record so a decision-maker can separate "the model answered wrong" from "the service failed the request," and it's built to be rerun on the next provider pair rather than trusted once.
+GLMsBench saves the reason each reply stopped, so a blank can be told apart from a wrong answer. Across all 100 questions in the main run:
 
-[Explore GLMsBench on GitHub](https://github.com/ramdhanhdy/GLMsBench)
+- Umans gave 189 correct replies, 6 wrong and 5 blank.
+- Z.ai gave 192 correct replies, 5 wrong and 3 blank.
 
-The evidence describes specific routes, tasks, dates, and request settings. It should guide a fresh evaluation, not stand in for one.
+The report file in the repository shows two fewer correct replies for each company. Its scorer looks for the letters A to D, and one question numbered its choices 1 to 4, so I counted those replies separately.
+
+## How the questions were asked
+
+The questions are the first 100 in the test set of ARC-Challenge, a public collection of school science exam questions. Both companies received the same text and the same settings, with randomness turned down to zero.
+
+If a request fails, GLMsBench can try again, and it times only the attempt that succeeds. Two Umans replies in the trial needed five attempts. In the main run, every saved reply came on the first. That file was put together from several batches, so it can't show how often requests failed.
+
+In the trial, Umans was sent at most two requests at a time. The setting for the main run wasn't saved, so the two companies may have been tested under different load.
+
+## What to check before choosing a provider
+
+On these questions, the choice of company made no difference to the answers. School science is easy for this model, though, so a match here doesn't prove that the two run identical copies. Harder work needs its own test.
+
+For work that runs unattended, a slow reply now and then may not matter. If someone is waiting on each reply, try your own questions at different times of day and look at the slowest replies as well as the typical one. Leave enough room for the model to think, and count blanks separately from wrong answers.
+
+GLMsBench can run that comparison for another pair of providers. Their addresses and model names go in a settings file.

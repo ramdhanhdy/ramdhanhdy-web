@@ -5,48 +5,54 @@ category: Multi-Model Orchestration
 role: Fullstack Engineering
 year: "2026"
 order: 2
-cover: /rsemble-ai-cover.png
-summary: Run several AI models on the same task at once, then rank which is best or fuse them into a single answer. One pipeline, two finish modes.
+cover: /rsemble-ai-cover-question.png
+summary: A web app that asks several AI models the same question, then has an AI judge score the answers without seeing which model wrote each one.
 stack: [TypeScript, React, OpenRouter, Tailwind CSS]
 ---
 
-## Context
+RSemble AI is a personal project for comparing AI models on a question you care about. It sends the question to all of them at once, removes their names from the answers and asks an AI judge to score each one from 1 to 5. You can keep the top answer or have the judge write a merged version.
 
-When multiple LLMs can answer the same question, choosing the right one is
-guesswork. You either trust a single model blindly, or you manually paste the
-prompt into several and compare. There's no structured way to say what "good"
-means, score candidates against it, and either pick a winner or merge the
-strongest material.
+It runs on your own computer, using your own accounts with the AI services.
 
-## Approach
+[View the code on GitHub](https://github.com/ramdhanhdy/RSemble-AI)
 
-RSemble runs a single pipeline with two finish modes:
+## A question where the good news is misleading
 
-1. **Rank**: Several models generate answers in parallel. A judge model
-   scores each candidate against a user-defined rubric, surfacing consensus,
-   contradictions, and unique insights. The result is a leaderboard with
-   tier-colored scores and a recommendation.
-2. **Fuse**: The judge synthesizes one merged answer from the strongest
-   material across all candidates, with each source expandable to see what it
-   contributed.
+Here is one of the questions I gave the models. A subscription box company is celebrating because its overall monthly cancellation rate fell by more than a percentage point in a year. Is it getting better at keeping customers?
 
-The rubric is the key abstraction: it defines what "good" means for a specific
-task, and the judge scores against it rather than giving a generic quality
-rating.
+The question includes this breakdown:
 
-## Evidence
+- Customers paying monthly: cancellations rose from 12% to 14%.
+- Customers paying yearly: cancellations rose from 2.5% to 3%.
 
-- Live pipeline: watch each model stream token-by-token through Generating,
-  Judging, and Fusing stages
-- Responsive workspace: two-pane on desktop, stacked on tablet, output-first
-  with command drawer on mobile
-- Keyboard-navigable, focus-visible throughout, reduced-motion aware
-- Live model catalog from OpenRouter, with manual slug entry for brand-new
-  models
+Both groups got worse. The overall rate fell only because yearly customers, who rarely cancel, grew from 30% to 55% of the total. An answer that congratulates the company has missed the point.
 
-## Outcome
+## One run on three questions
 
-RSemble turns model selection from a guess into a structured decision. The rank
-mode answers "which model should I use for this?", the fuse mode answers
-"can I get a better answer by combining them?", and both are backed by a rubric the
-user controls.
+That question was one of three made-up business cases I ran through five models. The other two were preparing for a board meeting and deciding how to respond when a richer competitor launches a free version of its product.
+
+The judge was GLM 5.2, which was also one of the five contestants. It scored its own answers along with everyone else's.
+
+![Judge scores for five models on three cases: board meeting, losing customers and free competitor. Kimi K3: 4.3, 4.6, 4.0, average 4.30. GPT-5.6 Luna: 4.9, 4.1, 3.5, average 4.17. Grok 4.5: 4.6, 4.1, 3.4, average 4.03. GLM 5.2, also the judge: 4.0, 4.2, 3.5, average 3.90. DeepSeek V4 Flash: 3.5, 3.4, 3.3, average 3.40.](/rsemble-ai-scores.png)
+
+*Scores from my run, with one answer per model for each case. The best score in each column is highlighted.*
+
+GPT-5.6 Luna won the board meeting case, then Kimi K3 won the other two and had the best average. The questions may suit different models, or the judge's scores may shift from one reading to the next. A single run can't tell those apart, and a gap of 0.13 between the top two averages is too small to call a winner. To find out, I would have the judge score the same answers several times and compare its marks with a person's.
+
+[Read all three cases](https://github.com/ramdhanhdy/RSemble-AI/blob/master/docs/evaluations/pulsefit-business-analytics.suite.json)
+
+## The judge used to see each model's name
+
+Until 29 July 2026, every answer reached the judge with its model's name in the heading. A judge that recognises a famous name could score the name along with the answer.
+
+I removed the names and shuffled the answers before labelling them, so a model's place in the list no longer follows the order I chose. The judge now sees "Candidate A", "Candidate B" and the text beneath. The app matches the labels back to the models once the scores are in.
+
+One gap remains: a model can still name itself inside its own answer, and the app leaves that text alone.
+
+## Choose a judge that isn't competing
+
+The app's default settings also use GLM 5.2 as both a contestant and the judge, and the app doesn't warn you about it. You can pick a different judge on the main screen before you start, which is the safer choice for any comparison you plan to act on.
+
+Read a merged answer as carefully as any other. The project has no saved results showing whether merging beats the top answer.
+
+[Read the design decisions behind the judging](https://github.com/ramdhanhdy/RSemble-AI/blob/master/DECISIONS.md)

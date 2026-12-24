@@ -5,52 +5,54 @@ category: Retail Analytics
 role: Data Engineering
 year: "2026"
 order: 1
-summary: A control tower for a 100-store coffee chain that detects 1,603 operational exceptions, ranks them by business impact, and closes the loop with a verified intervention methodology.
+cover: /retail-ops-control-tower-delivery.png
+summary: I built a tool that finds delivery and promotion problems in a simulated coffee chain, then tested whether it can tell which fixes work.
 stack: [Python, pandas, scipy, statsmodels, Streamlit, SQLite]
 ---
 
-## Context
+When a coffee chain runs a promotion across 100 stores, some deliveries arrive short, some products barely sell and some stores never confirm that anything arrived. This personal project finds those problems, puts them in order for a manager and measures whether stepping in gets more of them solved.
 
-A fictional 100-store Indonesian coffee chain ("Kopi Senja") runs three seasonal
-limited-time-offer campaigns simultaneously. During each campaign, things go
-wrong: stores receive wrong quantities, confirmations go missing, photo proofs
-are never uploaded, setups happen late. These operational exceptions pile up
-fast. Across three campaigns, the total reaches 1,603, yet nobody can tell which
-ones matter, who should fix them, or whether the fixes actually worked.
+The chain, Kopi Senja, is fictional and its data is simulated. In a real chain nobody knows exactly how much a store visit or a phone call helps. Here I set that benefit myself, so I could check the tool's answer. It was about right for all problems together and badly wrong for one type, and I had already written advice based on the wrong part.
 
-## Approach
+[View the code on GitHub](https://github.com/ramdhanhdy/retail-ops-control-tower)
 
-The system layers four analytical stages:
+## A delivery that arrived ten units short
 
-1. **Detection**: 9 exception rules across allocation, dispatch, confirmation,
-   photo proof, and sales data. Each exception is tagged with severity, SLA
-   window, and business impact.
-2. **Ranking**: A priority score formula (severity weight × 100 + age pressure
-   + business impact + campaign urgency) produces a daily action list.
-3. **Diagnosis**: A 4-layer statistical insight engine: Pareto/Gini
-   concentration, ANOVA/Kruskal-Wallis group comparisons, binomial/permutation
-   tests, and rebalancing/financial modeling.
-4. **Verification**: Matched comparison between stores that received
-   intervention and statistically similar stores that didn't. The intervention
-   effect is injected into simulated data with realistic noise (8% failures,
-   5% assignment errors, 5% reopen), and the methodology must recover it.
+The Brookside Galleria store was meant to get 50 units of a summer peach product. The warehouse shipped 47 and the store counted 37.
 
-## Evidence
+The system compares those counts for every delivery and also checks confirmations, display photos and sales. Across 1,410 planned deliveries it flagged 1,603 problems, and one delivery can have several. The largest group, 659, was products where the store sold less than half of what it received.
 
-- 1,603 exceptions detected across 100 stores and 3 campaigns
-- 367 tests passing (unit, integration, methodology validation)
-- Gini coefficient of 0.459, with exceptions concentrated in a subset of stores
-- Intervention recovery: 60% resolve rate vs 34% control (26pp effect,
-  statistically significant, injected effect was 30pp)
-- Dashboard cut from 514 lines to ~200, organized as question-named views
+![The dashboard's list of problems, sorted with the most pressing first. Brookside's delivery is highlighted in second place, marked critical, with the type quantity_mismatch.](/retail-ops-control-tower-dashboard.png)
+*Part of the dashboard's opening screen. Brookside's delivery is the highlighted row. The screen calls a problem an "exception", and "SLA breached" means its deadline has passed.*
 
-## Outcome
+Critical problems come first, then the ones open longest. Brookside's shortage had been open for 18 days, which put it second. Each entry also names who should act and what to do, in this case a recount at the warehouse.
 
-The deliverable is a decision memo, not just a dashboard. The methodology
-survives noise such as failures, reopens, and null results, rather than assuming
-every intervention succeeds. The circularity (simulated effect, simulated
-recovery) is disclosed as a feature: the measurement approach is the product,
-not the finding.
+## Stepping in solved 26 more problems out of every 100
 
-Results are from simulated data. The deliverable is the measurement
-methodology, not the finding.
+Stepping in means one of four things here: a phone call, a store visit, a stock transfer or a warehouse recount. Some problems get solved without any of them, so counting solved problems is not enough to show that the action helped.
+
+Where a match existed, I paired a problem that got action with a similar one that did not. Both had to be the same type of problem in the same kind of store, so a kiosk was compared with a kiosk and a drive-thru with a drive-thru. In 347 pairs, 60% of the problems with action were solved, against 34% of those without. That is a difference of 26 in every 100.
+
+The benefit I had built into the simulation was about 30 in every 100, so the answer was close.
+
+## My advice on missing photos was wrong
+
+Stores were supposed to send a photo of each promotion display. For stores that never sent one, a visit seemed to solve only 5 more problems in every 100. My [decision memo](https://github.com/ramdhanhdy/retail-ops-control-tower/blob/main/docs/decision_memo.md) first took that at face value and said these cases "need process fixes, not phone calls." I have since corrected it.
+
+The benefit built in for missing photos was 32, slightly above the average for all types. A manager who followed that first version would have given up on visits that worked. The figure of 5 came from only 42 pairs, and I should have checked how much a group that small can swing before advising anyone.
+
+## How much the answer moved across 67 simulated runs
+
+To check that, I ran the whole simulation with 67 different random seeds, including the original one. Each run produced new deliveries, new problems and new pairs.
+
+![Dot plots of 67 simulated runs. For all problems, the runs cluster around the built-in benefit of 30, and the original run measured 26. For missing display photos they spread from 5 to 53 around the built-in 32, and the original run is the lowest at 5.](/retail-ops-control-tower-reruns.png)
+
+For all problems together, 54 of the 67 runs landed within 5 of the built-in benefit, and every run showed that stepping in helped. For missing photos, only 20 runs came that close.
+
+The missing-photo runs averaged 34 against the 32 I had built in, so the method does not consistently underrate those visits. The original result was an unlucky draw, and a rare one: it was the lowest of the 67. But the comparison covered six types of problem, all with a built-in benefit of 26 or more, and in 8 of the 67 runs at least one of them measured 5 or less.
+
+## What I would do with real stores
+
+I would act on the overall result and hold back advice on any single type until it had enough cases. With success rates like these, narrowing the margin of error to 10 in every 100 either way takes about 170 pairs. I had 42 for missing photos.
+
+I would also choose at random which problems get attention first. In this project the most urgent ones did, and 427 of the 774 problems that got action had no similar untouched problem to compare with. The simulation solves untouched problems at the same rate however urgent they are, so it cannot show whether that skews the answer. Random choice would remove the doubt and leave more problems to compare.

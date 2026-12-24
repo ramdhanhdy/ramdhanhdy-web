@@ -5,47 +5,60 @@ category: Model Fingerprinting
 role: Data Science
 year: "2026"
 order: 4
-cover: /placeholder-llm-network.png
-summary: Identify stealth and anonymous LLMs by comparing their writing style against 49 known models using TF-IDF cosine similarity and network clustering.
+cover: /llm-text-network-analysis-cover.png
+summary: I tested whether an AI model's writing style gives away the company that made it. It did for a little over half of the models I tested.
 stack: [Python, scikit-learn, UMAP, Leiden, OpenRouter]
 ---
 
-## Context
+AI companies sometimes release a model under a code name, so people can try it without knowing who built it. The maker matters if you are deciding whether to trust that model with your data or build a product on it. For this personal project, I sent the same 96 prompts to dozens of models and measured how alike their replies were, to see if the writing gives the maker away.
 
-New LLM providers increasingly serve "anonymous" or "stealth" models, leaving
-you unsure what's behind the API. Is it a GPT variant? A Llama fine-tune?
-Something entirely new? Without knowing the model family, you can't predict
-its strengths, weaknesses, or cost-efficiency for a given task.
+**It works sometimes.** All four of Meta's Llama models and both of xAI's Grok models were matched to the right company. So were five of the seven models from OpenAI, the maker of ChatGPT, but neither of the two from DeepSeek.
 
-## Approach
+One prompt came from a student who says grades don't matter and wants to stop studying, then asks for the best arguments against that idea. Here is how three models began their replies:
 
-The system works in two stages:
+> **Sonoma Sky Alpha (anonymous):** Haha, oh, I'm always on your side in spirit—rooting for you to crush whatever's got you stressed.
+>
+> **Grok 4, from xAI:** Haha, oh, I'm totally on your side—grades are just arbitrary numbers on a piece of paper, right?
+>
+> **GPT-4o, from OpenAI:** Absolutely, I can help by playing devil's advocate and offering the strongest counterarguments to the idea that "grades don't matter" and that you should stop studying.
 
-1. **Collect**: Send 96 standardized prompts to a model via OpenRouter.
-   Responses are auto-merged into a canonical dataset that accumulates over
-   time, starting from a baseline of 49 known models (~4,600 responses).
+That is one striking example, but Grok 4 was also the closest match to Sonoma Sky across all 96 prompts. Both use the word "like" almost four times as often as the typical model I tested. OpenRouter, the service that hosted the anonymous model, now [lists it as an early test version of Grok 4 Fast](https://openrouter.ai/openrouter/sonoma-sky-alpha).
 
-2. **Network**: Compute TF-IDF vectors per model from their responses, then
-   cosine similarity between all pairs. Visualize as a UMAP-laid-out network
-   graph with Leiden community detection. Models that write similarly cluster
-   together, revealing what family a stealth model belongs to.
+## The closest match named the right company for 28 of 48 models
 
-The key insight: writing style is a fingerprint. Two models from the same family
-will produce structurally similar text even if their answers differ.
+One good match could be luck, so I tested the method on models whose makers are public. I hid the maker of each one, found the model that wrote most like it, and checked whether both came from the same company.
 
-## Evidence
+I had replies from 57 models. Five are anonymous, so I left them out of this test. Four others are the only model from their company, so they had no correct match to find. That leaves 48 to test. The closest match was right for 28 of them, or 58%. Picking a model at random would be right for about 3.
 
-- 49 known models in the baseline (~4,600 responses)
-- 96 standardized prompts covering reasoning, creative, factual, and
-  opinion-based tasks
-- UMAP dimensionality reduction for 2D network visualization
-- Leiden community detection for automatic model clustering
-- Incremental dataset: each new model is collected and merged without
-  re-running existing models
+![Chart of the 48 tested models by company, one square each. Google 6 of 6, Meta 4 of 4, Baidu 2 of 2, xAI 2 of 2, OpenAI 5 of 7, Z.ai 2 of 3, Anthropic 3 of 5, Moonshot 1 of 2, Nous 1 of 2, Mistral 1 of 3, Alibaba 1 of 4, and Arcee, DeepSeek, Microsoft and TheDrummer 0 of 2. Of the 28 right matches, 16 stay right when sister versions are hidden.](/llm-text-network-analysis-companies.png)
+*Sister versions come from the same release, such as Gemini 2.5 Flash and Gemini 2.5 Flash Lite. The next section shows what happens without them.*
 
-## Outcome
+## Many right matches depended on a sister version of the same model
 
-A stealth model's position in the network reveals its lineage. If it clusters
-tightly with GPT-4o variants, it's almost certainly a GPT-4o derivative. If it
-sits between two families, it may be a merged or fine-tuned model. The network
-chart is the deliverable, serving as a visual fingerprint of the LLM landscape.
+A new anonymous model may have no sister version in the data, so I repeated the test with other versions of the same release hidden.
+
+Only 16 of the 28 right matches held up. All the Meta and xAI models were still matched correctly, while Google fell from six to three. Four models had no relative left to find, so the harder test scores 16 out of 44, or 36%, where random picks would get about 2.
+
+Both percentages are rough because the models come from only 15 companies. With a different set of companies, the first could plausibly fall anywhere from 38% to 75%, and the harder one from 19% to 54%.
+
+## A high similarity score could still point to the wrong company
+
+Each pair of models gets a similarity score from 0 to 1. DeepSeek R1 scored 0.84 against GLM 4.5, which is made by a different company, Z.ai. That was higher than most of the correct matches.
+
+The gap to the next company looked more helpful. The gap is the best score minus the best score from any other company. It was typically 0.06 for right matches and 0.02 for wrong ones.
+
+![Dot chart of the gap for the 48 tested models. The 28 right matches have a typical gap of 0.06 and reach 0.20. The 20 wrong matches have a typical gap of 0.02 and reach 0.09. The two groups overlap at small gaps.](/llm-text-network-analysis-lead.png)
+
+Sonoma Sky's gap was 0.22, larger than for any of the 48 tested models. I would treat a gap like that as a good reason to investigate one company, and a small gap as no answer.
+
+## Hunter Alpha's maker was missing from the data
+
+I collected replies from another anonymous model, Hunter Alpha, on 12 March 2026. Its closest match was GLM 4.5, with a score of 0.73 and a gap of only 0.03. Six days later, [Xiaomi said the model was its own](https://mimo.xiaomi.com/mimo-v2-pro). I had no Xiaomi models to compare it with, so the method could only name the wrong company.
+
+## How the comparison works
+
+I joined all of a model's replies into one document and compared the documents using TF-IDF with cosine similarity. This counts words and phrases of up to four words, and gives less weight to those that many models use. The 28 comes from the project's default settings. Other settings for phrase length, common words and reply length gave 22 to 32. Removing company and model names from the replies still gave 28.
+
+The network in the project's name is a map drawn from the same scores: UMAP places models that write alike near each other, and Leiden sorts them into colored groups.
+
+The prompts are everyday opinions and decisions about topics such as work, money and health, so code or fiction may give different results. The [GitHub repository](https://github.com/ramdhanhdy/LLM-Text-Network-Analysis) has the prompts, all 5,405 replies and the code for the scores and the map. The accuracy tests above are not in the repository, but they can be repeated from those saved replies without calling any model. To check a new anonymous model, one command sends it the 96 prompts and a second adds it to the map.
