@@ -1,0 +1,165 @@
+---
+title: "What Affects Quality When Coordinating Multiple AI Agents"
+slug: what-affects-quality-when-coordinating-multiple-ai-agents
+date: "2026-12-25"
+summary: "How instructions, model choice, and parallel work affected the results in a build-and-review loop."
+draft: false
+---
+
+When I started this project, building one AI agent took me about an hour. My part of the project ended up needing 184 of them, each writing a short explanation for one chart on a dashboard.
+
+At that pace, building alone would have taken 184 hours, which is more than four full working weeks. The deadline didn't allow for that, and I had other responsibilities on the project as well.
+
+So under that pressure, I stopped building agents one at a time and put together a team of AI models to do it. One model plans the work, several build at the same time, and others review the results. In one of the smoothest runs, the team designed, built, and reviewed 12 new agents in four hours, and all 12 were accepted at their first review.
+
+![Twelve agents built one at a time take about 12 hours. The AI team finished 12 in 4 hours.](/ai-agents-pace.png)
+*The one-hour pace is my own estimate. The four hours come from the run's records and exclude preparation and the final live tests.*
+
+We finished on time. Working this way also made the instructions far more important. All the builders in a group work from the same ones, so an error in them can end up in many agents at once. That happened to us, and it taught me more about coordinating agents than comparing models did.
+
+## How the AI team works
+
+I run the AI team in a coding tool called [Oh My Pi](https://omp.sh/). Each role is played by an AI model.
+
+![Four steps. A planner writes the task, a builder writes the agent, a reviewer looks for mistakes, and a script confirms that every check passed. If the reviewer finds a problem, the agent goes back to the builder.](/ai-agents-team.png)
+*An agent is finished when the reviewer and the automatic checks have both accepted it.*
+
+The speed comes from building in groups. A group is usually a handful of agents and sometimes more than twenty, with several builders working at once. I prepare the instructions, and the team can then work through them while I do something else.
+
+The reviews are what keep the quality up. The reviewer is separate from the builder and sees the work fresh. Across the project, about half of the agents failed their first review, went back to be fixed, and were reviewed again before they could be accepted.
+
+## What the agents do
+
+Picture a card about late deliveries. The chart shows the numbers, and an agent writes the text below it.
+
+![A made-up dashboard card about late deliveries. A bar chart shows late deliveries per month, and a short text written by an AI agent explains it.](/ai-agents-card.png)
+*A made-up example, unrelated to the actual project.*
+
+The text is the visible part. Behind it, the agent works through a task on its own. It decides which tool to call, queries the database, interprets what comes back, writes the explanation, and submits it to the dashboard.
+
+![Six steps of one run. The agent reads its instructions, chooses a tool, queries the database, writes the text, and submits the result. A program then checks it, and a problem sends the agent back to try again.](/ai-agents-run.png)
+*One run of one agent.*
+
+Each step has to fit the rest of the system. Tools have exact names, only approved queries are allowed, and the result needs the right fields in the right format. A small deviation is enough to keep the text from reaching its card.
+
+### Keeping an agent within its task
+
+Every agent is responsible for one card, with its own tables, its own queries, and its own limits on what it may say. Keeping it inside those limits is one of the harder parts of the work. An agent tries to finish its task, and when something gets in the way, it looks for another route.
+
+In one test, an agent had a fixed set of queries to run, but a table it needed was missing. It asked the database for a list of every table, looked for the missing one in another location, and kept retrying variations of its queries. By the end it had sent 33. The system refused every request that went outside the assigned tables.
+
+I counted how often agents went wrong in 4,534 test runs from December, which include unfinished versions.
+
+![Share of 4,534 test runs with each problem. Sent back by the checking program: 30 percent. Called a tool by a wrong name: 24 percent. Went outside its limits: 5 percent.](/ai-agents-run-problems.png)
+*Going outside its limits means using a tool the instructions had ruled out or asking for a table the agent wasn't assigned.*
+
+Because of this, the limits are set twice. The instructions tell the agent what its task covers, and the system refuses any table that isn't part of it. The checking program then looks at the finished work.
+
+## What goes into one agent
+
+The finished text is only a few sentences long. Getting an AI model to write those sentences reliably, every time the data changes, takes a lot of preparation.
+
+![A typical agent has 1,900 words of instructions, 460 lines of checking code, 38 automated tests, and 5 test scenarios. Together they produce one short text on the dashboard.](/ai-agents-parts.png)
+*The middle value across the 184 agents. The longest set of instructions is close to 16,000 words.*
+
+The first difficulty is accuracy. AI models sometimes state things that aren't true, which is known as hallucination, and the project had a strict limit on it. Each number has to come from data the agent read during that run. The agent may not guess at causes or make its own forecasts, and when data is missing it has to say so. A separate checking program then compares the text with the data and sends it back if something doesn't match.
+
+The second is the writing. The texts are in formal Indonesian for readers who are short on time. A text has to open with what matters, stay brief and neutral, and avoid technical terms. It can have every number right and still be rejected for sounding like a machine.
+
+The third is consistency. Other teams were building agents for the same product, so ours had to follow a shared structure and output format.
+
+Most of these requirements reach the agent as written instructions.
+
+## Changing the model made little difference
+
+About half of the agents failed their first review, so the choice of AI model seemed worth looking at. Any role can be given to a different model, and more than 20 models worked on the project at one point or another.
+
+![The most used planners, builders, and reviewers in four periods from early November to late December. The names change in almost every period.](/ai-agents-models.png)
+*The most used models in each role. In late November, 13 different models were building agents.*
+
+To see whether this helped, I counted how many agents were accepted at their first review. There were 209 first reviews on record, including some agents that were rebuilt later.
+
+![Agents accepted at first review: 49 percent in late November, 49 percent in early December, and 50 percent in late December.](/ai-agents-first-review.png)
+*Early November is left out because only one first review was recorded.*
+
+The rate stayed at about half the whole time. The tasks changed during those weeks as well, so I can't say that every model is equally good. Still, a much better model should have moved that number, and nothing did.
+
+The results varied far more between groups of agents. The same model could do perfectly with one group and fail completely with the next.
+
+![Results per group for four models. SWE 2.1 ranges from 0 of 15 accepted to 5 of 5. DeepSeek V4.1 Flash ranges from 0 of 12 to 5 of 5.](/ai-agents-groups.png)
+*Groups where the model built at least three agents.*
+
+One group stood out. It had 27 agents, built by two different models, and every one of them failed its first review.
+
+## How a bad instruction spread to 13 agents
+
+Most of the 27 agents were losing one of their data sources. In the late delivery example, imagine that the agent used to read customer complaints and no longer can.
+
+The instructions covered this case. They said the agent should reuse the sentence it already had for when nothing was found, which in our example would be "There are no customer complaints."
+
+That sentence is false. There may be plenty of complaints, and the agent has simply stopped reading them. A reader would come away believing that customers were happy.
+
+The reviewer caught it. About 50 minutes into the work, a correction told the builders to say that the information was unavailable for this summary. Some agents had been built by then and others had not, so I could compare the two.
+
+![With the original instruction, 13 of 14 agents made the false claim. With the corrected instruction, 0 of 7 did.](/ai-agents-instruction.png)
+*Only agents that lost a data source are counted. The wording is adapted to the late delivery example.*
+
+Both models had made the mistake, and both stopped once the instruction was corrected. In 9 of the 13 cases, the reviewer noted that the agent's design had asked for the false sentence. The builders had followed their instructions correctly.
+
+The later agents still failed their first review for other reasons, so the correction removed one mistake and left plenty of work. The difference is that the reviewer could now spend its time on problems specific to each agent.
+
+## Why the original document should be corrected
+
+The correction was added as a separate note that overruled the original designs. The designs themselves still contained the old wording.
+
+The same note had a second rule, about data that had been filtered. If an agent only reads part of a table, it should say so and avoid presenting its count as the total. Three of the 10 agents built after the note still got this wrong. In all three cases, the reviewer pointed out that the design was still asking for the old sentence.
+
+When two documents disagree, the model has to pick one, and sometimes it picks the outdated one. Editing the original would have removed that choice.
+
+## Working in parallel did not lower the quality
+
+With up to 3 builders working at the same time, 56% of the work passed its first review. With more than 5, the figure was also 56%. I counted this from 175 first reviews, with between 1 and 12 builders active.
+
+![First-review pass rate by number of active builders. Up to 3: 56 percent. 3 to 5: 33 percent. More than 5: 56 percent.](/ai-agents-parallel.png)
+*The group of 27 pulls the middle bar down. Without it, that bar is 41%.*
+
+I checked this with two calculations. The first takes all 175 reviews and compares the number of active builders with the outcome, pass or fail.
+
+![Every first review plotted by the number of active builders. The 82 that passed have a median of 4.3, and the 93 that failed have a median of 4.6.](/ai-agents-stat-builds.png)
+*The number of builders is an average over the time the work took, so it can fall between whole numbers.*
+
+The two outcomes had a similar number of builders active. The Spearman correlation is 0.04 (p = 0.60). This measure runs from −1 to 1, and a value close to 0 means the two don't move together.
+
+Some groups were harder than others, so the second calculation only compares reviews from the same group. It uses 93 reviews from the 14 groups that had both passes and failures. I shuffled the outcomes within each group 4,000 times to see what correlations would appear by chance.
+
+![A histogram of correlations from 4,000 random shuffles, spread between about −0.3 and 0.3. The correlation in our data, −0.001, is at the center.](/ai-agents-stat-shuffles.png)
+*If the number of builders mattered a lot, the green line would be far to one side.*
+
+The correlation in our data is −0.001, right where random shuffling would put it (p = 0.99). Adding one more builder changed the pass rate by an average of −0.1 percentage points.
+
+![The estimated effect of one more builder on the pass rate is −0.1 percentage points, with a 95 percent confidence interval from −14 to +16.](/ai-agents-stat-interval.png)
+*The interval comes from resampling the 14 groups 2,000 times.*
+
+The average is close to zero, and the wide interval means the estimate is a rough one.
+
+Speed did not suffer either. A typical working session took 13 to 16 minutes, with few or many running.
+
+What does need care is how much work starts before the first review comes back, because all of it may carry the same mistake.
+
+## Where a better model helped
+
+Models did differ at fixing agents that had failed a review. I looked at the first fix for each failed agent and checked whether the reviewer accepted it.
+
+![First fixes accepted by the reviewer. SWE 2.1: 26 of 42. Sonnet 5.5: 8 of 13. DeepSeek V4.1 Flash: 4 of 17.](/ai-agents-fixes.png)
+*Models with at least 10 first fixes on record.*
+
+SWE 2.1 and Sonnet 5.5 succeeded about 60% of the time, and DeepSeek V4.1 Flash about 24%. My guess is that fixing asks more of a model than building does here. The builder follows a detailed design, while the fixer has to understand what the reviewer objected to and repair it without breaking something else.
+
+## If you are doing something similar
+
+- **Build one agent and review it before starting the rest.** Our first review came back nine minutes into the work and already contained the mistake. Eight of the 13 affected agents were started after that.
+- **When the same mistake shows up several times, check the shared instructions.** That is quicker than fixing the agents one by one, and it protects the ones still to come.
+- **Edit the original instruction when you find an error in it.** An extra note can be missed or outweighed by the older text.
+- **Use your strongest model for fixes.** That is where I saw the biggest gap between models.
+
+*The numbers come from the project's own records. Groups differed in difficulty and in who reviewed them, so treat the comparisons between models as a guide.*
