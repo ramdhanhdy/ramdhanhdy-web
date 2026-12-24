@@ -14,7 +14,7 @@ The two halves use different data. The benchmark measures answers, speed, and re
 
 ## Key findings
 
-- **Answers matched.** Where both routes returned a readable answer, they disagreed 0% of the time. Strict task success was 93.5% (Umans) versus 95.0% (Z.ai).
+- **Answers matched.** Where both routes returned a readable answer, they disagreed 0% of the time. Strict task success was 94.5% (Umans) versus 96.0% (Z.ai).
 - **Speed did not.** Median response time was 13.7 seconds through Umans versus 5.8 seconds through Z.ai. The slow tail was far worse: 75.1 versus 12.6 seconds.
 - **Response length: no clear answer.** The paired difference of −26.5 tokens was too uncertain to call a real difference, and too large to call the two routes the same.
 - **Repeated reasoning tracked trace length.** How much of its thinking a session kept predicted repeated reasoning far better than which provider or tool produced it.
@@ -45,7 +45,9 @@ Both routes finished all 200 requests with no rate limiting.
 
 Where an answer could be read off both routes, the two never disagreed, and the full response text matched 96% of the time. This only covers questions where both sides produced something readable, so it measures consistency.
 
-Strict task success is tougher: a request counts only if the answer is both readable and correct. It therefore catches broken formatting and cut-off responses, not just faulty reasoning. Umans reached 93.5% and Z.ai 95.0%. Five Umans responses and three Z.ai responses ran into the token limit.
+Strict task success is tougher: a request counts only if the answer is both readable and correct. It therefore catches broken formatting and cut-off responses, not just faulty reasoning. Umans reached 94.5% and Z.ai 96.0%. Five Umans responses and three Z.ai responses ran into the token limit.
+
+*Correction, 25 December 2026: this article first gave these figures as 93.5% and 95.0%. One question numbered its choices 1 to 4 instead of using letters, and the scorer missed four correct answers to it, two from each route. The gap of 1.5 points is unchanged.*
 
 The bigger difference was waiting time. The median is the midpoint: half of requests finished faster than this. The 95th percentile, or p95, describes the slow tail, meaning 95% of requests finished faster than this value. The p95 is the number that matches what a user actually feels, because it shows the bad waits.
 
