@@ -5,53 +5,68 @@ category: Multi-Model Orchestration
 role: Fullstack Engineering
 year: "2026"
 order: 2
-cover: /rsemble-ai-app.png
-summary: A web app that sends one question to several AI models, has another model judge the answers without seeing who wrote them, then ranks them or combines them into one.
-stack: [TypeScript, React, OpenRouter, Tailwind CSS]
+cover: /rsemble-ai-result.png
+summary: A web app that sends one question to several AI models, has another model score the answers without seeing who wrote them, and shows the best answer first.
+stack: [TypeScript, React, Hono, OpenRouter]
 ---
 
-RSemble AI is a web app for putting the same question to several AI models. You type it once and they all answer at the same time. Another model then acts as the judge, and you choose whether to see the answers ranked or combined into one.
+RSemble AI is a web app for putting the same question to several AI models. You type it once and they all answer at the same time. Another model then acts as the judge and scores every answer without knowing which model wrote it. You read the best answer first, and you can have all of them combined into one.
 
-I built it as a personal project because the usual way to compare models is to paste the same question into several chat windows and trust your own impression. It runs on your own computer with your own AI accounts.
+It is a personal project that runs on my own computer with my own AI accounts. This is its second version. The first one grew a lab for experiments and versioned prompts, and it became too complicated for me to keep using, so I rebuilt it from scratch.
 
 [View the code on GitHub](https://github.com/ramdhanhdy/RSemble-AI)
 
-## From one question to a ranked or combined answer
+<video src="/rsemble-ai-run.mp4" poster="/rsemble-ai-run.png" controls muted playsInline preload="metadata" />
 
-![A question goes to three models, which answer at the same time. Their names are removed and the order is shuffled, so the judge sees Candidate A, B and C. The judge scores each from 1 to 5 with a written reason. The result is either a ranking or one combined answer.](/rsemble-ai-flow.png)
+One question from start to finish, recorded in the app's practice mode. Practice mode uses built-in answers and calls no AI model, so the app can be tried without any account.
 
-**You set it up on one screen.** Write the question, attach files if they matter, and tick the models that should answer. You also pick the judge there. Models can come from different services, including OpenRouter, Gemini and a ChatGPT subscription.
+## From a question to a ranked answer
 
-**The models answer side by side.** You can watch each answer appear as it is written. If one model fails, the app shows the failure and carries on with the others.
+**You ask.** The first screen has one box for the question and one button. The app remembers which models answer and which one judges, so a new question needs no setup.
 
-**The judge scores the answers.** It gives each one a mark from 1 to 5, its strengths and what cost it points. It also lists where the answers agree and where they contradict each other.
+![The Ask screen of RSemble AI. A large headline reads What do you want answered. Below it, a question about a falling cancellation rate is typed into a box with a button labelled Ask 3 models. A line underneath names the three answering models and the judge.](/rsemble-ai-ask.png)
+*The Ask screen with the app's sample question and three free models from OpenRouter. The picture at the top of this page is the result of that question, judged after the slowest model was stopped early.*
 
-**You choose the ending.** Rank recommends a model and shows the reason, with every full answer underneath. Fuse has the judge model write a single answer from all of them. You can rank first and fuse afterwards without asking the models again.
+**The models answer side by side.** Each model has its own row, which shows how many words it has written so far. If one fails, its row says why and the others carry on. Once two answers are in, you can start the judging without waiting for a slow model.
 
-## Making the judge harder to fool
+**The judge scores the answers.** Each one gets a score from 1 to 5 with a reason, what it did well and what it missed. The judge also lists where the answers agree and where they differ.
 
-An AI judge that sees a famous model's name could reward the name. The app therefore removes the names and shuffles the answers before judging. It matches them back to their models once the scores are in. A model can still name itself inside its own answer, because the app leaves the text unchanged.
+**You read the result.** The standings show every score at a glance. The best answer follows in full with the judge's reason, and each other answer opens with one click. One button asks the judge to write a single answer from all of them.
 
-A score also has to come with an explanation. If the judge leaves one out, the app reports that judging failed and shows no ranking.
+## Keeping the judge fair
 
-You can let the judge use its general judgement or write your own criteria. A criterion can be a 1 to 5 scale, such as how clear the answer is, or a yes-or-no check, such as whether it stayed under the word limit.
+A judge that sees a well-known model's name could reward the name. Before judging, the app replaces the names with letters and shuffles the order. It matches the letters back to the models once the scores are in. An automated test reads the exact request sent to the judge and fails if a model's name appears anywhere outside the answer texts. A model can still name itself inside its own answer, because the app leaves the text unchanged.
+
+Every score has to come with a reason. If the judge's reply leaves one out, the app asks once more. After a second incomplete reply it reports that judging failed and shows the answers without scores.
+
+The app also warns you when the model you chose as judge is one of the models answering, since it would be scoring its own answer.
+
+## The screens show what the judge sees
+
+While the models write, their names are in view. While the judge reads, the names on screen are covered, as they are for the judge. When the scores arrive, the standings first appear in the judge's order, with letters in place of names. Then the names return, the rows move into score order and the scores count up.
+
+That sequence plays once, when a run finishes in front of you, and the video above shows it. A run opened later from the history shows its final standings straight away.
 
 ## Beyond a single question
 
-One question says little about which model suits your work, so the app has three more areas:
+One question says little about which model suits a kind of work. A set is a saved list of questions that runs in one go and ends in one table, with every model's score on every question and its average.
 
-- **Evaluations** runs a saved set of questions through the same steps and shows every model's score on every question.
-- **Lab** tests whether combining models is worth the extra cost, compared with using the best single model.
-- **Models** collects how each model has scored on your questions so far.
+The Models screen holds which models answer, which one judges and whether each service is connected. Models can come from OpenRouter, Gemini, Umans and a ChatGPT subscription. The keys and the sign-in for those services stay on the computer, in a part of the app the browser cannot read.
 
-Every run is saved in your browser with its question, answers, scores and settings, so you can reopen it later and see how a result came about.
+Every finished run is saved with its question, answers and scores. The History screen lists them with a search box.
+
+## What the rebuild left out
+
+The first version had more than 120,000 lines of code. The rebuild keeps asking a question, comparing the answers and running a list of questions together. It leaves out the lab, every kind of versioning and the editor for scoring rules, which is now a single box of notes for the judge.
+
+The second version has about 4,400 lines. An automated check fails when the code grows past a set limit, so new features have to fit within it.
 
 ## An example from my own use
 
-I gave five models three made-up business cases. In one, a subscription company celebrates because its overall cancellation rate fell. The figures show that cancellations rose among both monthly and yearly customers. The overall rate fell only because more customers had moved to yearly plans, where people rarely cancel.
+With the first version I gave five models three made-up business cases. In one, a subscription company celebrates because its overall cancellation rate fell. The figures show that cancellations rose among both monthly and yearly customers. The overall rate fell only because more customers had moved to yearly plans, where people rarely cancel.
 
 GPT-5.6 Sol was the judge, as it is in all my runs, and it wasn't one of the five.
 
 ![Judge scores for five models on three cases: board meeting, losing customers and free competitor. Kimi K3: 4.3, 4.6, 4.0, average 4.30. GPT-5.6 Luna: 4.9, 4.1, 3.5, average 4.17. Grok 4.5: 4.6, 4.1, 3.4, average 4.03. GLM 5.2: 4.0, 4.2, 3.5, average 3.90. DeepSeek V4 Flash: 3.5, 3.4, 3.3, average 3.40.](/rsemble-ai-scores.png)
 
-No model won every case, which is why the app keeps scores next to the question they came from. This was one run, so it shows what the app produces and doesn't settle which model is best.
+No model won every case, which is why a set keeps each score next to the question it came from. This was one run, so it shows what the app produces and doesn't settle which model is best.

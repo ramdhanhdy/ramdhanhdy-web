@@ -202,13 +202,15 @@ html[data-theme="light"] .page-bg {
 .case-prose pre code {
   @apply bg-transparent p-0 text-zinc-300;
 }
-.case-prose img {
+.case-prose img,
+.case-prose video {
   @apply rounded-xl border border-white/[0.08] mt-8 mb-3 w-full;
 }
 .case-prose a:has(> img) {
   @apply block no-underline cursor-zoom-in;
 }
 .case-prose img + em,
+.case-prose video + p,
 .case-prose a:has(> img) + em {
   @apply block text-sm leading-relaxed text-zinc-500 mb-8;
 }
