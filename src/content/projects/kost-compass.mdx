@@ -1,0 +1,73 @@
+---
+title: Kost Compass
+slug: kost-compass
+category: Rental Comparison
+role: Fullstack & Data Engineering
+year: "2026"
+order: -2
+cover: /kost-compass-cover.png
+summary: A web app that compares 189 real rooms for rent in South Jakarta by what they cost each month, including electricity and travel, and shows where each number came from.
+stack: [Python, FastAPI, Jinja, SQLite, Vercel]
+---
+
+A kost is a rented room in Indonesia, usually paid by the month. Ads for them show the rent, but electricity, the deposit and the cost of getting around are often missing or buried in the description. Kost Compass puts those costs together and ranks the rooms by the monthly total.
+
+It is a personal project. It holds 189 real rooms in South Jakarta, from ads on Mamikos, Infokost, Pinhome, SewaKost and Rukita. The app itself is in Indonesian.
+
+[Open the live app](https://kost-compass.vercel.app) or [view the code on GitHub](https://github.com/ramdhanhdy/kost-compass)
+
+## The cheapest rent can cost more overall
+
+With no regular trips, the cheapest room is Kos Muslimah Kenanga in Cilandak. It costs Rp650,000 a month with electricity included.
+
+Now suppose you travel to the University of Indonesia in Depok 20 days a month by motorcycle taxi. The app estimates Rp1,380,000 a month in fares from that room, more than twice its rent. It drops to eighth place. Kos Saroha in Jagakarsa becomes the cheapest at Rp1,490,000: Rp800,000 for rent, Rp250,000 for electricity and Rp440,000 for travel.
+
+![The Kost Compass comparison screen with the UI Depok campus chosen as the regular destination. The headline says the cheapest total is Rp1.490.000 per month at Kos Saroha. A slider is set to 20 travel days a month, above filters for resident, district, site and name.](/kost-compass-destination.png)
+*The same list with a campus chosen as the regular destination. The electricity and travel figures in this example are estimates.*
+
+## What you can do with it
+
+- **Compare the full monthly cost.** Rooms are ranked by rent and electricity. Travel is added only if you choose a place you go to regularly, from five business areas and five campuses.
+- **Set your own limits.** These include a monthly budget, the cash you have for moving in, travel time and facilities you need.
+- **Filter the list** by district, site, name, and rooms for women or men.
+- **See when the answer changes.** A chart shows which room is cheapest for every number of travel days from 0 to 31.
+- **Check any number.** Each room shows the words from its ad that were used, with a link to the original.
+
+## How it is built
+
+The work is split in two. Collecting and cleaning happen once on my computer. The live site only receives the finished list, so a visit never sends a request to the listing sites.
+
+![Diagram of six steps. Before publishing, on my computer: collect 198 ads from 5 sites, clean them into 189 rooms, and read 1,011 facts from the text. On the live site: check every record against one strict format, calculate the monthly cost without AI, and show the ranked rooms with links to their sources.](/kost-compass-architecture.png)
+
+The code is one Python package with separate parts for reading ads, calculating costs and showing pages. They pass data to each other in one fixed format, and a record that breaks it is refused.
+
+The calculating part never touches the internet, a database or the clock, so the same rooms and settings always give the same answer. The website and the command line both use it. FastAPI builds the pages on the server, and SQLite stores imported rooms when the app runs on a computer.
+
+The public copy leaves out photos, full ad texts, phone numbers and map coordinates. A script builds it and stops if any room's costs differ from the private version.
+
+## How it reads an ad
+
+**Rent comes only from the site's price box.** Descriptions also mention guest fees and the prices of other rooms. When I ran the rules on whole ads, they often took a fee such as "+50 Ribu/hari" (Rp50,000 a day) for the rent.
+
+**Every fact keeps its exact words.** Written rules look for phrases such as "sudah termasuk listrik" (electricity included). The app stores the phrase and its position beside the value.
+
+![The ad detail screen for Kos Muslimah Kenanga. Highlighted phrases from the ad are numbered on the left, including the price, outside bathroom, inside bathroom, kitchen and electricity included. The values read from them are listed on the right, with the two bathroom statements marked as contradicting.](/kost-compass-ad.png)
+*This ad mentions both an inside and an outside bathroom, so the app marks the two as contradicting and leaves the question open.*
+
+**Missing information stays missing.** The rules found no electricity amount in any of the 189 ads, and 108 don't mention electricity at all. The app fills that gap with one estimate, Rp250,000 a month, which you can change. A room without a usable price goes to a "needs checking" list.
+
+**The same building is shown once.** Nine Rukita ads matched rooms on another site by name and by a distance under 250 meters, so they were joined.
+
+**Travel is estimated from distance.** The app takes the straight line, adds 30% for roads, and applies a fare and a speed. For 89 rooms I know only the district, so their travel costs are rougher.
+
+## Why the ads are read by rules
+
+I tested whether an AI service would read ads better. I compared my rules with ScaleDown, a service that extracts facts from text, on 49 made-up ads with known answers.
+
+The rules found the right rent and payment period in 46 of them and ScaleDown in 45, too close to call one better. ScaleDown typically took over 20 seconds per request, and 30 of 188 requests failed. The rules took less than a thousandth of a second, so I kept them.
+
+Real ads are messier than made-up ones. I haven't measured the rules' accuracy on them yet, because that needs answers checked by a person.
+
+## What it doesn't know
+
+Prices are from 26 December 2026 and don't update. The app can't tell whether a room is still free, so the original ad is the place to confirm before visiting.
