@@ -24,6 +24,11 @@ One prompt came from a student who says grades don't matter and wants to stop st
 
 That is one striking example, but Grok 4 was also the closest match to Sonoma Sky across all 96 prompts. Both use the word "like" almost four times as often as the typical model I tested. OpenRouter, the service that hosted the anonymous model, now [lists it as an early test version of Grok 4 Fast](https://openrouter.ai/openrouter/sonoma-sky-alpha).
 
+The network below maps all 57 models I have replies from. Lines join each model to its closest match, plus 12 extra links that connect the whole map. Sonoma Sky sits in a small group with its sister model Sonoma Dusk and two Grok models.
+
+![Network chart of 57 AI models, with similar writers placed near each other, joined by lines and sorted into six colored groups. The Llama models form one group. The anonymous Sonoma Sky Alpha and Sonoma Dusk Alpha share a group with Grok 4 and Grok 3 Mini. Hunter Alpha and Healer Alpha sit near GLM 4.5.](/llm-text-network-analysis-network.png)
+*Placement is approximate, because a flat map cannot show every similarity exactly. Thicker lines mean more similar writing.*
+
 ## The closest match named the right company for 28 of 48 models
 
 One good match could be luck, so I tested the method on models whose makers are public. I hid the maker of each one, found the model that wrote most like it, and checked whether both came from the same company.
@@ -59,6 +64,6 @@ I collected replies from another anonymous model, Hunter Alpha, on 12 March 2026
 
 I joined all of a model's replies into one document and compared the documents using TF-IDF with cosine similarity. This counts words and phrases of up to four words, and gives less weight to those that many models use. The 28 comes from the project's default settings. Other settings for phrase length, common words and reply length gave 22 to 32. Removing company and model names from the replies still gave 28.
 
-The network in the project's name is a map drawn from the same scores: UMAP places models that write alike near each other, and Leiden sorts them into colored groups.
+The network chart is drawn from the same scores: UMAP places models that write alike near each other, and Leiden sorts them into colored groups.
 
 The prompts are everyday opinions and decisions about topics such as work, money and health, so code or fiction may give different results. The [GitHub repository](https://github.com/ramdhanhdy/LLM-Text-Network-Analysis) has the prompts, all 5,405 replies and the code for the scores and the map. The accuracy tests above are not in the repository, but they can be repeated from those saved replies without calling any model. To check a new anonymous model, one command sends it the 96 prompts and a second adds it to the map.
