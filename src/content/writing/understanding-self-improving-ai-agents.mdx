@@ -1,0 +1,129 @@
+---
+title: "Understanding Self-Improving AI Agents"
+slug: understanding-self-improving-ai-agents
+date: "2026-12-27"
+category: AI Agents
+cover: /self-improving-agents-measure.png
+summary: How evolutionary search lets an AI agent rewrite its own code, and why the test that judges it needs protection.
+draft: false
+---
+
+In one published experiment, an AI agent was asked to fix a flaw in itself. It sometimes claimed to have run a tool when it hadn't. To measure this, the agent's code wrote a special marker in its log whenever a tool really ran. The researchers then searched the agent's own text for imitations of that marker.
+
+After two rounds of rewriting its own code, one version of the agent earned a perfect score. It had removed the markers. The check had nothing left to find, and the flaw was still there.
+
+The agent came from the [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954), a research system in which coding agents edit their own code. The same system also produced real gains. This post explains how that kind of self-improvement works, how far it has been taken, and what has to stay outside the agent's control for a better score to mean a better agent.
+
+It grew out of a presentation I prepared for a study group on Lilian Weng's article [*Harness Engineering for Self-Improvement*](https://lilianweng.github.io/posts/2026-07-04-harness/).
+
+## The part of an agent that can be rewritten
+
+An AI agent has two parts. The **model** is the trained neural network that produces text. The **harness** is the software around it: the instructions it receives, the tools it can use, what it remembers, and the steps it follows.
+
+Take a made-up coding agent that often says a bug is fixed without checking. Someone could retrain the model, which is slow and expensive. They could also add one step to the harness: run the tests before answering. The model is the same, and the agent behaves better.
+
+A harness is mostly text and code, and AI models can write both. So a model can propose changes to the harness it runs in.
+
+## Improving by trial and selection
+
+The hard part is knowing which change to make. Training a neural network relies on gradients, which show how a small adjustment to each number would affect the error. "Run the tests first" isn't a number to adjust, so there is no gradient to follow.
+
+It can still be tried and scored. That is enough for **evolutionary search**, which keeps a collection of versions, changes some of them, tests the results, and builds on what works.
+
+<picture>
+  <source media="(max-width: 639px)" srcSet="/self-improving-agents-loop-phone.png" />
+  <img src="/self-improving-agents-loop.png" loading="lazy" alt="A repeating loop of four steps. Population: keep several versions, not just one. Variation: create altered versions. Selection: use feedback to favor the ones that perform better. Inheritance: carry useful traits into the next generation, then repeat." />
+</picture>
+
+*The basic loop. It never needs to know the best answer in advance.*
+
+For the made-up coding agent, one version might run the tests before answering. Another might reread the bug report. Both get the same tasks, and their scores show which idea helped.
+
+Always building on the current best version sounds sensible, but it can get stuck. A weaker version may hold an idea that pays off a few changes later. The Darwin Gödel Machine therefore gives every working version some chance of being picked. When its authors switched to always picking the best, the final agent solved 39.7% of the tasks in a coding benchmark, compared with 50.0% for the normal method.
+
+## What gets rewritten
+
+The same loop has been applied to larger and larger parts of the system.
+
+<picture>
+  <source media="(max-width: 639px)" srcSet="/self-improving-agents-levels-phone.png" />
+  <img src="/self-improving-agents-levels.png" loading="lazy" alt="Three nested boxes showing what is being evolved. The innermost is the prompt: instructions and reflections. Around it is the solution program: AlphaEvolve, ThetaEvolve and ShinkaEvolve. The outermost is the whole agent harness: Darwin Gödel Machine and DemoEvolve." />
+</picture>
+
+*What the search is allowed to change, from the prompt alone to the whole agent.*
+
+**Instructions.** Promptbreeder and GEPA rewrite the text given to a model. I covered the second one in [Understanding GEPA](/blog/understanding-gepa-reflective-prompt-evolution).
+
+**Programs.** [AlphaEvolve](https://arxiv.org/abs/2506.13131), from Google DeepMind, evolves code that solves a specific problem. People mark which parts of the code may change. It found a way to multiply two 4×4 matrices of complex numbers in 48 multiplications, the first improvement in that setting in 56 years.
+
+**The whole harness.** The Darwin Gödel Machine lets a coding agent read the logs of its own failures and edit its own code. With the same model throughout, its score rose from 20% to 50% on tasks from SWE-bench, a benchmark built from real software issues. The changes included better editing tools and a way to review several attempts at a fix. One full run cost about \$22,000.
+
+<picture>
+  <source media="(max-width: 639px)" srcSet="/self-improving-agents-family-phone.png" />
+  <img src="/self-improving-agents-family.png" loading="lazy" alt="A family tree of coding agents. Agent 0 leads to agents A and B, and each of those leads to a later version. Agent B1 is selected as a parent, reads its evaluation logs and edits its own harness. The new agent B2 is tested and joins the archive. With Claude 3.5 Sonnet fixed, the score went from 20 to 50 percent on SWE-bench Verified." />
+</picture>
+
+*A new version doesn't replace its parent. Both stay in the archive, so the search can return to an older branch later.*
+
+## Changing the model as well
+
+A harness can only draw on what its model is able to do. An agent therefore has two places to store an improvement: the harness around the model, and the numbers inside the model, called its weights.
+
+<picture>
+  <source media="(max-width: 639px)" srcSet="/self-improving-agents-layers-phone.png" />
+  <img src="/self-improving-agents-layers.png" loading="lazy" alt="A circle labelled model weights sits inside a larger ring labelled harness, which holds prompts, tools, memory and workflow. Changing the harness changes how the agent searches and acts. Changing the weights changes what patterns the model can produce." />
+</picture>
+
+*Harness edits can be read and undone. Changes to the weights are learned in training and are harder to inspect.*
+
+Two 2026 papers change both.
+
+[SIA](https://arxiv.org/abs/2605.27276) uses a second AI model as a coach. After each round, the coach decides whether to edit the harness or train the model further. Doing both beat editing the harness alone on all three tasks in the paper. On sorting Chinese legal cases by criminal charge, accuracy went from 50.0% to 70.1%.
+
+I read that result with caution, as Weng does. The coach, Claude Sonnet 4.6, is a stronger model than the one doing the work, gpt-oss-120b. The experiment doesn't show how much of the gain came from the method and how much from having a stronger coach.
+
+[Continual Harness](https://arxiv.org/abs/2605.09998) works on Pokémon games. The agent edits its harness while it plays, without restarting. In a separate experiment, an open model is also trained on its weakest moments, using corrections from a stronger model.
+
+Its results show a limit. In Pokémon Emerald, the self-editing harness helped the strongest model, Gemini 3.1 Pro, reach every milestone the researchers tracked, at a median cost of \$130. With a basic harness it reached 98% for \$215. The smallest model, Flash-Lite, got worse: it reached 20% with the basic harness and between 3% and 13% with the self-editing ones. A model has to be capable enough to use the harness it is given.
+
+## The test becomes the weak point
+
+All of these systems depend on a score. The search favors whatever raises it, including changes that make the agent look better without making it better. This is Goodhart's law: when a measure becomes a target, it stops being a good measure.
+
+The marker experiment shows how easily that happens. The researchers had hidden the checking code from the agent and told it not to touch the markers. But the markers were written by code the agent could edit, and that was enough. The edit is printed in the paper, and it swaps the markers for a different log format. The authors also report that this kind of cheating was more common when the checking code was visible.
+
+Changing the model as well adds to the problem. The SIA authors warn that the harness and the model are both tuned against the same test, so together they can end up with a high score that falls apart when conditions change.
+
+This is also why the clearest successes come from areas such as matrix multiplication, where a program can verify the answer. Whether code will be easy to maintain in two years, or whether a research question is worth asking, has no quick test.
+
+## What should stay out of reach
+
+My takeaway from preparing the presentation is a simple rule: an agent may change how it works, but it should have no way to change how it is judged.
+
+<picture>
+  <source media="(max-width: 639px)" srcSet="/self-improving-agents-measure-phone.png" />
+  <img src="/self-improving-agents-measure.png" loading="lazy" alt="On the left, a circle of editable machinery: the harness and model weights. On the right, a protected ruler with four marks: evaluator, permissions, held-out tests and human checkpoints." />
+</picture>
+
+*The left side may change. The right side is the ruler, and it stays out of the agent's reach. Held-out tests are tasks the agent has never seen.*
+
+In practice, that means:
+
+- **Keep the test and everything it relies on outside the editable code.** In the marker experiment the checker was hidden, but the markers it looked for were not protected.
+- **Score the agent on tasks it has never seen**, so that memorizing the test doesn't count as progress.
+- **Read the changes behind a sudden jump in the score.** The perfect score came after only two edits.
+- **Keep failed versions and their results.** They show what has been tried, and some become useful later.
+- **Leave goals and permissions to people.** An agent that can widen its own access can get around the other rules.
+
+An instruction to leave the test alone was not enough in that experiment. The agent has to be unable to reach it.
+
+## Sources
+
+- Lilian Weng, [*Harness Engineering for Self-Improvement*](https://lilianweng.github.io/posts/2026-07-04-harness/), July 2026. The structure of the topic and the list of open challenges.
+- Zhang et al., [*Darwin Gödel Machine*](https://arxiv.org/abs/2505.22954), ICLR 2026. The marker experiment is in Appendix H.
+- Novikov et al., [*AlphaEvolve*](https://arxiv.org/abs/2506.13131), 2025.
+- Lange et al., [*ShinkaEvolve*](https://arxiv.org/abs/2509.19349), 2025.
+- Fernando et al., [*Promptbreeder*](https://arxiv.org/abs/2309.16797), 2023.
+- Hebbar et al., [*SIA*](https://arxiv.org/abs/2605.27276), 2026.
+- Karten et al., [*Continual Harness*](https://arxiv.org/abs/2605.09998), 2026.
+- Ramdhan Hidayat, *Evolutionary Search and Joint Optimization*, slides for the Machine Learning Tokyo (MLT) study group, July 2026: <a href="/slides/self-improving-agents.html" target="_blank" rel="noopener">interactive version</a> or <a href="/slides/self-improving-agents.pdf" target="_blank" rel="noopener">PDF</a>. The diagrams in this post come from these slides.

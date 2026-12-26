@@ -1,0 +1,3705 @@
+<!doctype html>
+<!--
+  v2 — rebuilt from the reviewer evaluation (v1_review.md) and the manager's implementation plan.
+  Same 1600x900 stage, grid layout, eyebrow/title/content/footer structure, SVG diagrams, staged
+  reveals, and keyboard navigation as v1. Structure and copy rewritten where review + plan required.
+
+  TWO PATH/THEME NOTES
+  - Project rules route agent output to ai/, so v2 lives in ai/drafts/ instead of repo root.
+  - THEME RESTORATION: the user's final instruction restores v1's group-template light-theme system.
+    body.group-template is re-added; the entire body.group-template CSS block and all .group-template
+    overrides were copied verbatim from v1 (evolutionary-search-final-group-template.html lines 2289-2434
+    and 2993-3000). Content slides now render light (#fbf7ed bg, #101312 ink, teal accent palette);
+    section dividers (.hero, .chapter, .challenge-hero, .closing-principle) keep the dark #030505 bg.
+    Narrowly-scoped .group-template overrides added only for v2-only components that hardcoded dark
+    palette colors instead of using var(--xxx); see the v2-OVERRIDES block below the verbatim copy.
+
+  MANAGER ITEM 1 — Slide 27 compressed to ONE click: search ("can we find an option that works?") vs
+  optimization ("among the options that work, which is better?"). Feasible-region lesson and its SVG
+  deleted. Extensions slide moved after DGM and both renumbered: 31 taxonomy -> 32 prompt text ->
+  33 solution program -> 34 DGM (whole coding agent) -> 35 "Refining evolutionary search" (neutral
+  common-pattern center, no AlphaEvolve-parent claim). Notes rewrite the transitions end to end.
+
+  MANAGER ITEM 2 — Goodhart is visible. Slide 39 pillar one: "Goodhart: can we recognize real
+  progress?" / "When a measure becomes a target, a system can score well without achieving the goal."
+  with tags weak evaluators / reward hacking / coupled updates; the coupled two-optimizer mechanism is
+  explained in the notes. Slide 34 (DGM) adds the article's own limiter at the final reveal: "Works
+  best when fitness is cheap and objective. Slow or ambiguous evaluation makes the search unreliable
+  and expensive." Slide 39's lead no longer claims every bottleneck sits outside the optimizer; it now
+  reads "The better the optimizer, the more the evaluator has to be right."
+
+  MANAGER ITEM 3 — One-dense-panel rule. Slide 30: classical ES notation row deleted; only the four-card
+  harness pipeline remains (Current harness -> Propose edits -> Run evaluations -> Keep evidence) plus a
+  one-sentence historical footnote; no mathematical notation on screen. Slide 37: raw values replaced by
+  directional results (+20.1 points LawBench, 91.9% lower runtime TriMul, +20% score Denoising); the
+  unsupported "beyond the best harness-only result" framing removed on screen AND in notes. Slide 38:
+  plain workflow verbs ("A scorer finds weak moments", "A teacher supplies better actions", "Train the
+  model on them"); Flash-Lite claim corrected to the research-supported "No Flash-Lite condition beat
+  the minimal harness."
+
+  MANAGER ITEM 4 — Slide 29 no longer says "Harness engineering has all three." Support: "Harness
+  engineering is a good fit only when all three conditions hold." Condition three: "Candidate quality
+  can be scored reliably" with held-out, objective checks (safety dropped as an "easy" metric). Bridge:
+  "A harness is hard to differentiate — and searchable only when evaluation is reliable enough."
+  Trade-off noted: the reviewer called v1's "easy to mutate and score" the best line in the deck; the
+  qualified version keeps the cadence but removes the premise contradiction with slides 34/39.
+  Manager's call kept.
+
+  MANAGER ITEM 5 — Pattern A / Pattern B frame. Slide 36 takeaway now asks both design questions
+  (which lever next; how can both learn over time). Slide 37 = "Pattern A: a feedback agent chooses
+  one lever after each run" (SIA). Slide 38 = "Pattern B: nested loops update both levers without
+  restarting the game" (Continual Harness). Paper names kept visible via support text / notes.
+
+  DEVIATIONS FROM THE PLAN (same goals, different mechanics)
+  - Slide 36: the plan's bridge sentence duplicated its new takeaway at the same reveal step. The
+    takeaway carries the two design questions; the canvas bridge now reads "One trajectory. Two levers.
+    The next two slides show two answers." to set up Pattern A/B.
+  - Slide 37 support reworded for grammar: "The results are promising — but the model choosing the
+    updates is stronger than the model doing the work. SIA [2]."
+  - Slide 30 keeps one caption sentence naming classical evolution strategies (the reviewer's "drop to
+    a single sentence"), rather than zero mention; ES detail lives in the notes.
+  - Slide 38 inner loop keeps the four harness component nouns (prompt, sub-agents, skills, memory);
+    they are concrete, not protocol jargon.
+  - Legacy .meta/.feedback CSS rules removed: they were silently misaligning the SIA Meta-Agent node
+    in v1 (translateX(-50%) pulled it off the x=455 connector line). Removal fixes the diagram.
+
+  REVIEWER PLAIN-LANGUAGE REPLACEMENTS APPLIED (quoted)
+  - "The elegance of black-box search" -> "Evaluating harness changes without gradients"
+  - "the elegant principle survives" (notes) -> "the same principle applies"
+  - "Natural language becomes the editable substrate" -> "Here, the thing being edited is the prompt text"
+  - "The system breeds a better way to ask" -> "The system searches for a better prompt"
+  - "Tier 3 · widest boundary" / "Tier 1 · narrowest boundary" -> "Tier 3 · the whole agent" / "Tier 1 · just the prompt"
+  - "a family tree of ways to organize the same underlying intelligence" -> "a family tree of different agents built on the same model"
+  - "The mechanism is compelling. The attribution is not yet clean." -> "SIA can choose between two kinds of update. Its experiment does not isolate why the gains occurred."
+  - "Two loops learn at different clocks, without resetting the world" -> "Pattern B: nested loops update both levers without restarting the game"
+  - "Structure has a capability floor." -> "A better harness does not rescue a weak model."
+  - "A stronger search loop increases the importance of everything that defines its boundaries." -> "A strong search loop makes its evaluation boundary more important, not less."
+  - Slide 30 notation cards ("p_θ(x)", "xᵢ ∼ p_θ", "f(xᵢ)", "θ ← elites", "H + ΔH", "S(H + ΔH)") removed entirely.
+  - Slide 33 "Meta-prompts guide future search" + opaque "μP" icon -> "Prompts guide future edits" with plain "P" icon;
+    the term survives only as a glossed first use: "steering prompts (meta-prompts)". Aria + notes updated.
+  - Slide 36 unexplained "LoRA" -> "Lightweight adapter updates (LoRA)"; notes gloss it as "a lightweight
+    adapter update such as LoRA". (Completes review §5's first-use glossary list: elites and soft SFT/process
+    reward were already cleared on slides 30 and 38.)
+  - Slide 33: the review's §3 complaint that "editable scope separates candidate from evaluator" existed only
+    in notes is now answered on screen — a boundary strip inside the code window: "Editable: program logic
+    between the markers / Locked: evaluator + task definition" (reveals with the window at step 1).
+
+  INSIGHT CHECK
+  - Preserved (reviewer-praised): slide 29's three-conditions structure (now honestly qualified);
+    DGM's "where the improvement physically lives" (archive lineage); slide 36 "two places to remember
+    what it learns"; slide 37's promoted caveat with both model names; slide 40's assembled principle
+    ("Improve the machinery. Protect the measure." — untouched).
+  - Added (reviewer flagged missing): Goodhart named on a visible slide (39) with the coupled SIA
+    variant in the notes; the article's slow/ambiguous-evaluation limiter (slide 34); the harness-updating
+    vs harness-benefit distinction visible in slide 38's capability callout, cited to Lin et al. [12] with the
+    paper's own non-monotonic framing ("producing good harness edits is flat across model sizes; benefiting
+    from them is non-monotonic — mid-tier models gain the most"); AHE's evidence-driven edit protocol
+    cited on screen as slide 40's arrow label ("AHE · proposal + falsifiable prediction [1]").
+  - Reviewer suggestion NOT taken: cutting the extensions slide entirely. The manager's reframe
+    (post-DGM "Refining evolutionary search") keeps three real papers in the talk without the
+    misgrouping the reviewer objected to; the slide now contrasts itself against DGM explicitly.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Evolutionary Search and Joint Optimization | Ramdhan Hidayat</title>
+  <style>
+    :root {
+      --ink: #f4f1e8;
+      --muted: #a9afb7;
+      --dim: #747b85;
+      --bg: #090b0e;
+      --panel: #11151a;
+      --line: rgba(244, 241, 232, .16);
+      --blue: #61d5ff;
+      --lime: #b9f45d;
+      --amber: #ffca61;
+      --coral: #ff796e;
+      --violet: #b39cff;
+      --slide-w: 1600;
+      --slide-h: 900;
+    }
+    /* === group-template theme system: copied verbatim from v1 template === */
+    /* Final working theme: adapted from the group PowerPoint template */
+    body.group-template {
+      --ink: #101312;
+      --muted: #46514f;
+      --dim: #737d7a;
+      --bg: #fbf7ed;
+      --panel: #fffaf0;
+      --line: rgba(8, 111, 103, .22);
+      --blue: #27a99f;
+      --lime: #08736b;
+      --amber: #c49a00;
+      --coral: #c9574e;
+      --violet: #6b6292;
+      background: #d9d9d9;
+      color: var(--ink);
+      font-family: Aptos, "Segoe UI", Arial, sans-serif;
+    }
+    .group-template .stage {
+      background: var(--bg);
+      box-shadow: 0 20px 70px rgba(0,0,0,.28);
+    }
+    .group-template .stage::before { background: none; }
+    .group-template .slide {
+      background: var(--bg);
+      color: var(--ink);
+      box-shadow: inset 0 -7px 0 #29a99f;
+    }
+    .group-template .slide-header { border-top: 0; }
+    .group-template .eyebrow { color: #168f87; }
+    .group-template h1,
+    .group-template h2,
+    .group-template h3 { color: #0a0d0c; }
+    .group-template .section-number { color: #7f8784; }
+    .group-template .footer { color: #6d7774; }
+    .group-template .progress-track { background: rgba(0,0,0,.08); }
+    .group-template .progress-bar { background: #29a99f; }
+    .group-template .term-word,
+    .group-template .blue { color: #169f96; }
+    .group-template .accent { color: #08736b; }
+    .group-template .amber { color: #b18700; }
+    .group-template .coral { color: #b74740; }
+    .group-template .violet { color: #625987; }
+    .group-template .state-node,
+    .group-template .agent,
+    .group-template .sia-role,
+    .group-template .tick,
+    .group-template .cycle-node,
+    .group-template .anatomy-item,
+    .group-template .world-condition,
+    .group-template .editable-item {
+      background: #fffaf0;
+      color: #46514f;
+      border-color: rgba(8,111,103,.28);
+    }
+    .group-template .state-node {
+      border-color: #168f87;
+      color: #2d3735;
+    }
+    .group-template .state-node.goal {
+      background: #29a99f;
+      color: #fffaf0;
+      border: 0;
+      box-shadow: 0 0 42px rgba(41,169,159,.22);
+    }
+    .group-template .search-map path:not([stroke-dasharray]) { stroke: #55bdb5; }
+    .group-template .search-map path[stroke-dasharray] { stroke: rgba(8,111,103,.32); }
+    .group-template .search-map marker path { fill: #55bdb5; }
+    .group-template .harness-core {
+      background: radial-gradient(circle, rgba(39,169,159,.16), #fffaf0 72%);
+      color: #101312;
+      border-color: #169f96;
+    }
+    .group-template .loop-node::before {
+      background: #fffaf0;
+      border-color: #169f96;
+      box-shadow: none;
+    }
+    .group-template .loop,
+    .group-template .editable-zone { border-color: rgba(8,111,103,.28); }
+    .group-template .caveat {
+      background: rgba(196,154,0,.075);
+      border-left-color: #b18700;
+    }
+    .group-template .locked {
+      background: #fffaf0;
+      border-color: #08736b;
+      color: #101312;
+      box-shadow: 0 14px 36px rgba(34,51,48,.14);
+    }
+    .group-template .locked .lock-title { color: #08736b; }
+    .group-template .source-tag,
+    .group-template .principle,
+    .group-template .joint-note { background: rgba(255,250,240,.9); }
+    .group-template .control {
+      background: rgba(8, 38, 35, .94);
+      color: #fffaf0;
+      border-color: rgba(255,255,255,.22);
+    }
+    .group-template .hero,
+    .group-template .chapter,
+    .group-template .challenge-hero {
+      --ink: #fffaf0;
+      --muted: #b8c1bf;
+      --dim: #7c8885;
+      --line: rgba(255,255,255,.17);
+      --blue: #34b9af;
+      --lime: #34b9af;
+      background: #030505;
+      color: #fffaf0;
+      box-shadow: none;
+    }
+    .group-template .hero h1,
+    .group-template .chapter h1,
+    .group-template .challenge-hero h1 { color: #fffaf0; }
+    .group-template .hero .accent,
+    .group-template .chapter .violet,
+    .group-template .challenge-hero .coral { color: #34b9af; }
+    .group-template .hero .core {
+      background: radial-gradient(circle at 35% 30%, #a5ebe6, #29a99f 34%, #0b615a 74%, #06322f);
+      color: #061a18;
+      box-shadow: 0 0 60px rgba(41,169,159,.22);
+    }
+    .group-template .hero .candidate.best {
+      color: #111;
+      background: #d2a900;
+      box-shadow: 0 0 35px rgba(210,169,0,.25);
+    }
+    .group-template .chapter {
+      background:
+        radial-gradient(circle at 24% 55%, rgba(41,169,159,.10), transparent 29%),
+        radial-gradient(circle at 76% 55%, rgba(196,154,0,.08), transparent 29%),
+        #030505;
+    }
+    .group-template .challenge-hero {
+      background:
+        linear-gradient(105deg, transparent 0 48%, rgba(41,169,159,.06) 48% 52%, transparent 52%),
+        #030505;
+    }
+    .group-template .challenge-hero .seven .num {
+      -webkit-text-stroke-color: rgba(41,169,159,.58);
+    }
+    .group-template .drawer,
+    .group-template .refs {
+      background: rgba(5,12,11,.985);
+      color: #fffaf0;
+    }
+
+    .group-template .closing-principle {
+      grid-template-rows: 1fr 56px;
+      background:
+        radial-gradient(circle at 73% 48%, rgba(39,169,159,.10), transparent 30%),
+        #030505;
+      color: #fffaf0;
+      box-shadow: none;
+    }
+    /* === v2-OVERRIDES: narrowly-scoped light-theme fixes for v2-only components === */
+    /* v2 hardcoded dark palette colors instead of var(--xxx); these restore the light theme. */
+
+    /* Translucent white overlays -> light panel tints */
+    .group-template .code-stage,
+    .group-template .joint-memory-canvas,
+    .group-template .sia-system,
+    .group-template .time-band { background: rgba(255,250,240,.48); }
+    /* Slide 36 weight-core (stays dark — it represents the parametric weight store).
+       v2 base uses #ffca61 for border+span; restore original's #c49a00 / #e1bd48. */
+    .group-template .weight-core { border-color: #c49a00; }
+    .group-template .weight-core span { color: #e1bd48; }
+
+    /* shell-component pills -> light */
+    .group-template .shell-component {
+      background: #fffaf0;
+      color: #29403d;
+      border-color: rgba(8,115,107,.35);
+    }
+    .group-template .harness-shell { border-color: #27a99f; }
+    .group-template .harness-shell::before { color: #08736b; background: rgba(251,247,237,.94); }
+    .group-template .memory-effect.harness { border-color: #27a99f; }
+    .group-template .memory-effect.weights { border-color: #c49a00; }
+    .group-template .memory-effect h3 { color: #101312; }
+    .group-template .joint-bridge { color: #35413f; background: rgba(107,98,146,.07); }
+    .group-template .joint-bridge strong { color: #625987; }
+    .group-template .memory-question { color: #625987; }
+
+    /* Slide 37 SIA nodes */
+    .group-template .sia-node {
+      background: #fffaf0;
+      color: #101312;
+      border-color: rgba(8,111,103,.28);
+    }
+    .group-template .sia-node.meta { border-top-color: #6b6292; }
+    .group-template .sia-node.task { border-top-color: #27a99f; }
+    .group-template .sia-node.feedback { border-top-color: #6b6292; }
+    .group-template .sia-node strong,
+    .group-template .sia-update strong { color: #101312; }
+    .group-template .sia-node p,
+    .group-template .sia-update p { color: #46514f; }
+    .group-template .sia-update {
+      background: #fffaf0;
+      color: #101312;
+    }
+    .group-template .sia-update.harness { border-color: #27a99f; }
+    .group-template .sia-update.weights { border-color: #c49a00; }
+    .group-template .sia-trajectory { border-left-color: #27a99f; color: #32413e; }
+    .group-template .sia-metric strong { color: #08736b; }
+    .group-template .sia-caveat { color: #3d4543; }
+
+    /* Slide 38 time-step pills */
+    .group-template .time-step {
+      background: #fffaf0;
+      color: #46514f;
+      border: 1px solid rgba(8,111,103,.28);
+    }
+    .group-template .time-step.emphasis { color: #fffaf0; }
+    .group-template .time-step.emphasis[style*="background"],
+    .group-template .continual-joint-slide .time-step.emphasis { color: #fffaf0; }
+    .group-template .pokemon-result { border-top-color: #27a99f; }
+    .group-template .pokemon-result strong { color: #101312; }
+    .group-template .capability-floor { color: #3d4543; }
+    .group-template .capability-floor strong { color: #101312; }
+
+    /* Slide 39 challenge pillars + optimizer core */
+    .group-template .challenge-pillar {
+      background: #fffaf0;
+      color: #101312;
+      border-color: rgba(8,111,103,.28);
+    }
+    .group-template .challenge-pillar.evaluation { border-top-color: #27a99f; }
+    .group-template .challenge-pillar.cognition { border-top-color: #6b6292; }
+    .group-template .challenge-pillar.governance { border-top-color: #c49a00; }
+    .group-template .challenge-pillar h3 { color: #101312; }
+    .group-template .challenge-pillar p { color: #46514f; }
+    .group-template .challenge-tags b { background: rgba(8,111,103,.07); color: #46514f; }
+
+
+    /* SVG stroke/fill colors on content slides — scoped to avoid touching dividers.
+       v2 hardcoded #61d5ff/#ffca61/#b39cff/#b9f45d in inline SVG attributes. */
+    .group-template .content svg path[stroke="#61d5ff"] { stroke: #27a99f; }
+    .group-template .content svg path[stroke="#ffca61"] { stroke: #c49a00; }
+    .group-template .content svg path[stroke="#b39cff"] { stroke: #6b6292; }
+    .group-template .content svg path[stroke="#b9f45d"] { stroke: #08736b; }
+    .group-template .content svg marker path[fill="#61d5ff"] { fill: #27a99f; }
+    .group-template .content svg marker path[fill="#ffca61"] { fill: #c49a00; }
+    .group-template .content svg marker path[fill="#b39cff"] { fill: #6b6292; }
+    .group-template .content svg marker path[fill="#b9f45d"] { fill: #08736b; }
+    .group-template .content svg g[stroke="#61d5ff"] { stroke: #27a99f; }
+    .group-template .content svg g[stroke="#ffca61"] { stroke: #c49a00; }
+    .group-template .content svg g[stroke="#b9f45d"] { stroke: #08736b; }
+
+    /* evo-dot colors (slide 28) */
+    .group-template .evo-dot.teal { background: #27a99f; }
+    .group-template .evo-dot.gold { background: #c49a00; }
+
+    /* search-map SVG (slide 26) — already handled by verbatim .search-map rules, but
+       the inline marker fill uses rgba(97,213,255,.65) which is fine on light too. */
+
+    /* === end v2-OVERRIDES === */
+    /* === end group-template theme system === */
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body {
+      background: #050607;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; }
+    .app { position: relative; width: 100%; height: 100%; }
+    .stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1600px;
+      height: 900px;
+      transform-origin: center;
+      overflow: hidden;
+      background: var(--bg);
+      box-shadow: 0 24px 90px rgba(0,0,0,.65);
+    }
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: linear-gradient(to bottom, transparent, #000 17%, #000 83%, transparent);
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-rows: 126px 1fr 68px;
+      padding: 48px 72px 26px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(50px);
+      transition: opacity .45s ease, transform .6s cubic-bezier(.2,.8,.2,1), visibility 0s .6s;
+    }
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition-delay: 0s;
+      z-index: 2;
+    }
+    .slide.previous { transform: translateX(-50px); }
+    .slide-header { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 40px; }
+    .eyebrow {
+      color: var(--blue);
+      font-size: 16px;
+      line-height: 1;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: .17em;
+      margin-bottom: 16px;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 {
+      font-size: 76px;
+      line-height: .96;
+      letter-spacing: -.055em;
+      max-width: 1200px;
+    }
+    h2 {
+      font-size: 46px;
+      line-height: 1.04;
+      letter-spacing: -.035em;
+      max-width: 1180px;
+    }
+    h3 { font-size: 26px; line-height: 1.13; letter-spacing: -.02em; }
+    .section-number {
+      color: var(--dim);
+      font-size: 18px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .08em;
+      padding-top: 4px;
+    }
+    .content { position: relative; min-height: 0; }
+    .footer {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      color: var(--dim);
+      font-size: 14px;
+      letter-spacing: .03em;
+      z-index: 2;
+    }
+    .footer .hint { display: flex; gap: 16px; }
+    .footer.controls-only { justify-content: flex-end; }
+    .kbd {
+      display: inline-grid;
+      place-items: center;
+      min-width: 25px;
+      height: 22px;
+      border: 1px solid rgba(255,255,255,.19);
+      border-radius: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 0 5px;
+    }
+    .accent { color: var(--lime); }
+    .blue { color: var(--blue); }
+    .amber { color: var(--amber); }
+    .citation {
+      color: var(--dim);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .notes { display: none; }
+
+    /* Global controls */
+    .progress-track {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: rgba(255,255,255,.06);
+      z-index: 100;
+    }
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--lime));
+      transition: width .4s ease;
+    }
+    .controls {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      display: flex;
+      gap: 8px;
+      z-index: 120;
+      opacity: .25;
+      transition: opacity .2s;
+    }
+    .controls:hover, .controls:focus-within { opacity: 1; }
+    .control {
+      width: 38px;
+      height: 38px;
+      color: var(--ink);
+      background: rgba(15,18,23,.9);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .control:hover { border-color: var(--blue); color: var(--blue); }
+    .sr-only {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0);
+      white-space: nowrap; border: 0;
+    }
+
+    /* Slides 26–31: conceptual foundation */
+    .term-hero {
+      grid-template-rows: 1fr 68px;
+      padding-top: 64px;
+    }
+    .term-hero .content {
+      display: grid;
+      grid-template-columns: .78fr 1.22fr;
+      gap: 76px;
+      align-items: center;
+    }
+    .term-word {
+      font-size: 118px;
+      line-height: .9;
+      letter-spacing: -.07em;
+      font-weight: 860;
+    }
+    .term-definition {
+      margin-top: 30px;
+      max-width: 580px;
+      color: var(--muted);
+      font-size: 24px;
+      line-height: 1.42;
+    }
+    .search-map {
+      position: relative;
+      height: 560px;
+      border-left: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .search-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .state-node {
+      position: absolute;
+      width: 74px; height: 74px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      background: #0d1217;
+      border: 1px solid rgba(255,255,255,.25);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .state-node.start { left: 64px; top: 238px; border-color: var(--blue); color: var(--blue); }
+    .state-node.s1 { left: 245px; top: 110px; }
+    .state-node.s2 { left: 272px; top: 355px; }
+    .state-node.s3 { left: 470px; top: 225px; }
+    .state-node.dead { left: 505px; top: 42px; color: var(--dim); border-style: dashed; }
+    .state-node.goal {
+      right: 38px; top: 230px;
+      width: 92px; height: 92px;
+      color: #0b1107; background: var(--lime); border: 0;
+      box-shadow: 0 0 55px rgba(185,244,93,.2);
+    }
+    .map-label {
+      position: absolute; left: 64px; bottom: 30px;
+      color: var(--muted); font-size: 16px; line-height: 1.5;
+      max-width: 600px;
+    }
+    .map-label strong { color: var(--ink); }
+    .search-intro .content {
+      display: block;
+      position: relative;
+    }
+    .search-intro .search-copy {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 900px;
+      transform: translate(-50%,-50%);
+      text-align: center;
+      transition:
+        left .85s cubic-bezier(.2,.8,.2,1),
+        width .85s cubic-bezier(.2,.8,.2,1),
+        transform .85s cubic-bezier(.2,.8,.2,1),
+        text-align .2s ease;
+    }
+    .search-intro .term-word {
+      font-size: 154px;
+      transition: font-size .85s cubic-bezier(.2,.8,.2,1);
+    }
+    .search-intro .term-definition {
+      max-width: 790px;
+      margin: 30px auto 0;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity .55s ease, transform .65s cubic-bezier(.2,.8,.2,1), margin .85s ease;
+    }
+    .search-intro .search-map {
+      position: absolute;
+      right: 0; top: 50%;
+      width: 58%;
+      height: 560px;
+      transform: translate(58px,-50%);
+      opacity: 0;
+      border-left-color: transparent;
+      transition: opacity .75s .18s ease, transform .85s cubic-bezier(.2,.8,.2,1), border-color .5s ease;
+      pointer-events: none;
+    }
+    .search-intro[data-step="2"] .term-definition {
+      opacity: 1;
+      transform: none;
+    }
+    .search-intro[data-step="1"] .search-copy,
+    .search-intro[data-step="2"] .search-copy {
+      left: 0;
+      width: 39%;
+      transform: translate(0,-50%);
+      text-align: left;
+    }
+    .search-intro[data-step="1"] .term-word,
+    .search-intro[data-step="2"] .term-word { font-size: 118px; }
+    .search-intro[data-step="1"] .term-definition,
+    .search-intro[data-step="2"] .term-definition {
+      max-width: 570px;
+      margin-left: 0;
+      margin-right: 0;
+    }
+    .search-intro[data-step="1"] .search-map,
+    .search-intro[data-step="2"] .search-map {
+      opacity: 1;
+      transform: translate(0,-50%);
+      border-left-color: var(--line);
+    }
+    .search-intro .footer { transition: opacity .4s ease; }
+    .search-intro[data-step="0"] .footer { opacity: 0; }
+    .optimization-slide {
+      grid-template-rows: 76px 1fr 68px;
+    }
+    .optimization-thesis .lead {
+      max-width: 520px;
+      font-size: 42px;
+      line-height: 1.18;
+      letter-spacing: -.025em;
+    }
+    .optimization-slide [data-opt-step] {
+      opacity: 0;
+      transition: opacity .55s ease, transform .65s cubic-bezier(.2,.8,.2,1);
+    }
+    .optimization-slide [data-opt-step].is-visible {
+      opacity: 1;
+      transform: none;
+    }
+    .optimization-slide .optimization-thesis [data-opt-step],
+    .optimization-slide .point-label[data-opt-step],
+    .optimization-slide .constraint-label[data-opt-step] {
+      transform: translateY(12px);
+    }
+    .optimization-slide .space-diagram[data-opt-step] {
+      transform: translateX(24px);
+    }
+    .optimization-bridge {
+      height: 100%;
+      display: grid;
+      align-content: center;
+      gap: 36px;
+      max-width: 980px;
+    }
+    .optimization-bridge .lead {
+      font-size: 50px;
+      line-height: 1.12;
+      letter-spacing: -.04em;
+    }
+    .optimization-contrast {
+      display: grid;
+      gap: 16px;
+      padding: 26px 30px;
+      border-left: 4px solid var(--blue);
+      background: rgba(97,213,255,.06);
+    }
+    .optimization-contrast p {
+      font-size: 25px;
+      line-height: 1.35;
+    }
+    .optimization-contrast span {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .optimization-bridge-note {
+      color: var(--muted);
+      font-size: 18px !important;
+    }
+    .evolution-intro {
+      grid-template-rows: 76px 1fr 68px;
+    }
+    .evolution-system {
+      height: 100%;
+      display: grid;
+      grid-template-columns: .68fr 1.32fr;
+      gap: 70px;
+      align-items: center;
+    }
+    .evolution-copy {
+      display: grid;
+      gap: 30px;
+      align-content: center;
+    }
+    .evolution-copy .lead {
+      max-width: 500px;
+      font-size: 42px;
+      line-height: 1.17;
+      letter-spacing: -.03em;
+    }
+    .evolution-copy .evo-question {
+      max-width: 490px;
+      color: var(--muted);
+      font-size: 21px;
+      line-height: 1.48;
+    }
+    .evolution-copy .evo-takeaway {
+      max-width: 480px;
+      padding-top: 17px;
+      border-top: 1px solid var(--line);
+      color: var(--amber);
+      font-size: 17px;
+      line-height: 1.4;
+    }
+    .evolution-intro [data-evo-step] {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity .55s ease, transform .65s cubic-bezier(.2,.8,.2,1);
+    }
+    .evolution-intro [data-evo-step].is-visible {
+      opacity: 1;
+      transform: none;
+    }
+    .evolution-loop-card {
+      position: relative;
+      width: 820px;
+      max-width: 100%;
+      height: 500px;
+      justify-self: center;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(196,154,0,.08), transparent 38%),
+        rgba(255,255,255,.03);
+      overflow: hidden;
+    }
+    .evolution-loop-card[data-evo-step] {
+      transform: translateX(24px);
+    }
+    .evolution-loop-card .loop-kicker {
+      position: absolute;
+      left: 28px;
+      top: 24px;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    .evolution-loop-card svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .evo-station {
+      position: absolute;
+      top: 165px;
+      width: 164px;
+      min-height: 154px;
+      padding: 20px 18px 17px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      box-shadow: 0 12px 32px rgba(8,38,35,.06);
+    }
+    .evo-station.population { left: 26px; }
+    .evo-station.variation { left: 218px; border-color: rgba(41,169,159,.45); }
+    .evo-station.selection { left: 410px; border-color: rgba(196,154,0,.45); }
+    .evo-station.inheritance { left: 602px; border-color: rgba(41,169,159,.45); }
+    .evo-station .stage-no {
+      color: var(--dim);
+      font-size: 11px;
+      letter-spacing: .1em;
+    }
+    .evo-station h3 {
+      margin-top: 7px;
+      font-size: 21px;
+    }
+    .evo-station p {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .evo-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 17px;
+    }
+    .evo-dot {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #aab3b0;
+      border: 1px solid rgba(8,38,35,.12);
+    }
+    .evo-dot.small { width: 12px; height: 12px; }
+    .evo-dot.teal { background: #61d5ff; }
+    .evo-dot.gold { background: #ffca61; }
+    .evo-dot.faded { opacity: .22; }
+    .evo-station.variation .evo-dot:nth-child(2) { border-radius: 4px; }
+    .evo-station.variation .evo-dot:nth-child(4) { transform: scale(1.28); }
+    .evolution-loop-card .next-generation {
+      position: absolute;
+      left: 50%;
+      bottom: 34px;
+      transform: translateX(-50%);
+      color: var(--amber);
+      font-size: 14px;
+      font-weight: 760;
+      letter-spacing: .04em;
+    }
+    .fit-slide,
+    .blackbox-slide {
+      grid-template-rows: 76px 1fr 68px;
+    }
+    .fit-layout {
+      height: 100%;
+      display: grid;
+      grid-template-columns: .67fr 1.33fr;
+      gap: 68px;
+      align-items: center;
+    }
+    .fit-copy {
+      display: grid;
+      gap: 24px;
+      align-content: center;
+    }
+    .fit-copy .lead,
+    .blackbox-copy .lead {
+      max-width: 510px;
+      font-size: 42px;
+      line-height: 1.17;
+      letter-spacing: -.03em;
+    }
+    .fit-copy .support,
+    .blackbox-copy .support {
+      max-width: 500px;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1.48;
+    }
+    .fit-conditions {
+      display: grid;
+      gap: 15px;
+    }
+    .fit-condition {
+      min-height: 142px;
+      display: grid;
+      grid-template-columns: 76px 1fr 255px;
+      gap: 22px;
+      align-items: center;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255,255,255,.04);
+    }
+    .fit-condition .condition-no {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--blue);
+      background: rgba(41,169,159,.1);
+      font-size: 21px;
+      font-weight: 820;
+    }
+    .fit-condition h3 {
+      font-size: 23px;
+      margin-bottom: 6px;
+    }
+    .fit-condition p {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.37;
+    }
+    .harness-example {
+      min-height: 86px;
+      padding: 13px 15px;
+      border-left: 2px solid var(--blue);
+      background: rgba(41,169,159,.06);
+    }
+    .harness-example .example-label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 820;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .harness-example p {
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .fit-bridge {
+      padding: 15px 18px;
+      color: #fffaf0;
+      background: #082623;
+      border-radius: 16px;
+      font-size: 17px;
+      line-height: 1.35;
+      text-align: center;
+    }
+    .fit-slide [data-fit-step],
+    .blackbox-slide [data-blackbox-step] {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity .55s ease, transform .65s cubic-bezier(.2,.8,.2,1);
+    }
+    .fit-slide [data-fit-step].is-visible,
+    .blackbox-slide [data-blackbox-step].is-visible {
+      opacity: 1;
+      transform: none;
+    }
+    .blackbox-layout {
+      height: 100%;
+      display: grid;
+      grid-template-columns: .58fr 1.42fr;
+      gap: 58px;
+      align-items: center;
+    }
+    .blackbox-copy {
+      display: grid;
+      gap: 25px;
+      align-content: center;
+    }
+    .blackbox-copy .question {
+      max-width: 500px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--amber);
+      font-size: 20px;
+      line-height: 1.4;
+    }
+    .blackbox-copy .source-note {
+      color: var(--dim);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .blackbox-board {
+      position: relative;
+      min-height: 560px;
+      padding: 58px 22px 22px;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 75% 22%, rgba(41,169,159,.08), transparent 30%),
+        rgba(255,255,255,.03);
+    }
+    .blackbox-principle {
+      max-width: 680px;
+      margin: 8px 0 20px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.42;
+    }
+    .blackbox-board {
+      display: grid;
+      align-content: center;
+    }
+    .blackbox-board .board-label {
+      position: absolute;
+      left: 25px;
+      top: 22px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .harness-pipeline {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 12px;
+    }
+    .pipeline-card {
+      position: relative;
+      min-height: 145px;
+      padding: 15px 13px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+    }
+    .pipeline-card:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -12px;
+      top: 56px;
+      z-index: 2;
+      color: var(--blue);
+      font-size: 19px;
+      font-weight: 850;
+    }
+    .pipeline-card .symbol {
+      color: var(--blue);
+      font-size: 18px;
+      font-weight: 820;
+    }
+    .pipeline-card h3 {
+      margin-top: 8px;
+      font-size: 18px;
+    }
+    .pipeline-card p {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .blackbox-board .harness-pipeline {
+      margin-top: 26px;
+    }
+    .harness-pipeline .pipeline-card {
+      min-height: 205px;
+      background: rgba(97,213,255,.05);
+      display: grid;
+      align-content: center;
+    }
+    .blackbox-caveat {
+      margin-top: 17px;
+      color: var(--dim);
+      font-size: 12px;
+      line-height: 1.4;
+      text-align: center;
+    }
+    .objective-map-slide,
+    .language-tier-slide,
+    .code-tier-slide,
+    .harness-tier-slide {
+      grid-template-rows: 76px 1fr 68px;
+    }
+    .objective-layout,
+    .language-layout,
+    .code-tier-layout,
+    .harness-tier-layout {
+      height: 100%;
+      display: grid;
+      align-items: center;
+      gap: 64px;
+    }
+    .objective-layout { grid-template-columns: .6fr 1.4fr; }
+    .language-layout { grid-template-columns: .52fr 1.48fr; }
+    .code-tier-layout { grid-template-columns: .52fr 1.48fr; }
+    .harness-tier-layout { grid-template-columns: .55fr 1.45fr; }
+    .dgm-slide .tier-copy { gap: 18px; }
+    .dgm-slide .limiter {
+      max-width: 500px;
+      padding: 13px 15px;
+      border-left: 3px solid var(--amber);
+      color: var(--muted);
+      background: rgba(255,202,97,.07);
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .dgm-slide .harness-tier-layout {
+      grid-template-columns: 390px minmax(0, 1fr);
+      gap: 28px;
+    }
+    .tier-copy {
+      display: grid;
+      gap: 25px;
+      align-content: center;
+    }
+    .tier-copy .lead {
+      max-width: 510px;
+      font-size: 42px;
+      line-height: 1.16;
+      letter-spacing: -.03em;
+    }
+    .tier-copy .support {
+      max-width: 500px;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1.48;
+    }
+    .tier-copy .takeaway {
+      max-width: 500px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--amber);
+      font-size: 18px;
+      line-height: 1.42;
+    }
+    .objective-map-slide [data-objective-step],
+    .language-tier-slide [data-language-step],
+    .code-tier-slide [data-code-step],
+    .extension-tier-slide [data-extension-step],
+    .dgm-slide [data-dgm-step] {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity .55s ease, transform .65s cubic-bezier(.2,.8,.2,1);
+    }
+    .objective-map-slide [data-objective-step].is-visible,
+    .language-tier-slide [data-language-step].is-visible,
+    .code-tier-slide [data-code-step].is-visible,
+    .extension-tier-slide [data-extension-step].is-visible,
+    .dgm-slide [data-dgm-step].is-visible {
+      opacity: 1;
+      transform: none;
+    }
+    .objective-frame {
+      position: relative;
+      width: 850px;
+      max-width: 100%;
+      height: 550px;
+      justify-self: center;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(41,169,159,.09), transparent 36%),
+        rgba(255,255,255,.03);
+      overflow: hidden;
+    }
+    .objective-frame .frame-label {
+      position: absolute;
+      left: 26px;
+      top: 22px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .scope-layer {
+      position: absolute;
+      display: grid;
+      place-items: start;
+      padding: 20px 24px;
+      border: 2px solid;
+      border-radius: 26px;
+    }
+    .scope-layer.outer {
+      inset: 66px 42px 38px;
+      border-color: rgba(196,154,0,.58);
+      background: rgba(196,154,0,.035);
+    }
+    .scope-layer.middle {
+      inset: 132px 98px 86px;
+      border-color: rgba(41,169,159,.55);
+      background: rgba(41,169,159,.045);
+    }
+    .scope-layer.inner {
+      inset: 202px 166px 144px;
+      place-items: center;
+      text-align: center;
+      border-color: rgba(8,115,107,.65);
+      background: rgba(255,255,255,.06);
+    }
+    .scope-layer.outer,
+    .scope-layer.middle {
+      padding: 12px 20px;
+    }
+    .scope-layer .tier-index {
+      color: var(--dim);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    .scope-layer h3 {
+      margin-top: 5px;
+      font-size: 23px;
+    }
+    .scope-layer p {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    .scope-layer.outer .scope-copy,
+    .scope-layer.middle .scope-copy {
+      width: 100%;
+      max-width: none;
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      column-gap: 16px;
+      align-items: baseline;
+      justify-self: stretch;
+      text-align: left;
+    }
+    .scope-layer.outer .scope-copy h3,
+    .scope-layer.middle .scope-copy h3 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.05;
+      white-space: nowrap;
+    }
+    .scope-layer.outer .scope-copy p,
+    .scope-layer.middle .scope-copy p {
+      grid-column: 2;
+      margin-top: 3px;
+      font-size: 12px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .language-canvas,
+    .code-canvas,
+    .harness-canvas {
+      position: relative;
+      width: 880px;
+      max-width: 100%;
+      height: 560px;
+      justify-self: center;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: rgba(255,255,255,.03);
+      overflow: hidden;
+    }
+    .language-canvas {
+      display: grid;
+      grid-template-rows: 210px 210px 50px;
+      gap: 15px;
+      padding: 24px;
+    }
+    .language-path {
+      position: relative;
+      padding: 18px 18px 14px;
+      border-left: 3px solid;
+      background: rgba(255,255,255,.06);
+    }
+    .language-path.promptbreeder { border-color: var(--blue); }
+    .language-path.gepa { border-color: var(--amber); }
+    .method-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .method-heading h3 { font-size: 24px; }
+    .method-heading span {
+      color: var(--dim);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .language-flow {
+      display: grid;
+      grid-template-columns: 1fr 30px 1fr 30px 1fr;
+      align-items: center;
+      gap: 7px;
+      margin-top: 20px;
+    }
+    .language-node {
+      min-height: 82px;
+      display: grid;
+      place-items: center;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--ink);
+      background: rgba(255,255,255,.06);
+      font-size: 14px;
+      line-height: 1.3;
+      text-align: center;
+    }
+    .language-arrow {
+      color: var(--blue);
+      font-size: 23px;
+      font-weight: 850;
+      text-align: center;
+    }
+    .mutation-loop {
+      position: absolute;
+      right: 18px;
+      bottom: 10px;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 760;
+    }
+    .language-synthesis {
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      color: #fffaf0;
+      background: #082623;
+      font-size: 17px;
+      text-align: center;
+    }
+    .code-canvas {
+      display: grid;
+      grid-template-columns: .87fr 1.13fr;
+      gap: 26px;
+      padding: 24px;
+    }
+    .code-window {
+      position: relative;
+      height: 100%;
+      padding: 52px 19px 18px;
+      border-radius: 18px;
+      background: #07100f;
+      color: #d9e3e0;
+      overflow: hidden;
+    }
+    .code-boundary {
+      position: absolute;
+      left: 19px;
+      right: 19px;
+      bottom: 14px;
+      display: grid;
+      gap: 7px;
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+    .code-boundary span {
+      display: block;
+      padding-left: 10px;
+      border-left: 2px solid;
+      color: var(--muted);
+    }
+    .code-boundary b {
+      margin-right: 7px;
+      color: var(--ink);
+      font-size: 10.5px;
+      font-weight: 780;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .code-boundary .editable-scope { border-color: var(--blue); }
+    .code-boundary .editable-scope b { color: var(--blue); }
+    .code-boundary .locked-scope { border-color: var(--amber); }
+    .code-boundary .locked-scope b { color: var(--amber); }
+    .code-window::before {
+      content: "candidate.py";
+      position: absolute;
+      left: 18px;
+      top: 15px;
+      color: #7f918d;
+      font-size: 12px;
+      letter-spacing: .06em;
+    }
+    .code-line {
+      display: block;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre;
+    }
+    .evolve-block {
+      display: block;
+      margin: 10px -7px;
+      padding: 8px 7px;
+      border-left: 3px solid #61d5ff;
+      background: rgba(52,185,175,.12);
+    }
+    .code-engine {
+      display: grid;
+      grid-template-rows: repeat(4,1fr);
+      gap: 12px;
+    }
+    .code-stage {
+      display: grid;
+      grid-template-columns: 68px 1fr;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+    }
+    .code-stage .stage-icon {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--blue);
+      background: rgba(41,169,159,.1);
+      font-size: 18px;
+      font-weight: 850;
+    }
+    .code-stage h3 { font-size: 19px; }
+    .code-stage p {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .harness-canvas .harness-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 220px;
+      height: 200px;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      border-radius: 50%;
+      color: #fffaf0;
+      background: #082623;
+      text-align: center;
+      transform: translate(-50%,-50%);
+      z-index: 2;
+    }
+    .harness-center .foundation-label {
+      display: block;
+      color: #83d6ce;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .harness-center strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 22px;
+    }
+    .harness-center .foundation-copy {
+      display: block;
+      margin-top: 7px;
+      color: #b8c1bf;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .harness-canvas svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .meta-method {
+      position: absolute;
+      width: 255px;
+      min-height: 145px;
+      padding: 17px 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      z-index: 3;
+    }
+    .meta-method.theta { left: 34px; top: 48px; border-color: rgba(41,169,159,.55); }
+    .meta-method.demo { right: 34px; top: 48px; border-color: rgba(196,154,0,.55); }
+    .meta-method.shinka { left: 50%; bottom: 24px; transform: translateX(-50%); border-color: rgba(41,169,159,.55); }
+    .extension-tier-slide .meta-method.shinka.is-visible { transform: translateX(-50%); }
+    .meta-method .method-objective {
+      color: var(--dim);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .meta-method h3 {
+      margin-top: 6px;
+      font-size: 22px;
+    }
+    .meta-method p {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.38;
+    }
+    .dgm-lineage-canvas {
+      --dgm-card-ink: #f4f1e8;
+      --dgm-card-muted: #b5bec2;
+      --dgm-card-dim: #849093;
+      position: relative;
+      width: 1000px;
+      max-width: 100%;
+      height: 620px;
+      justify-self: center;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 25% 54%, rgba(97,213,255,.08), transparent 31%),
+        radial-gradient(circle at 78% 52%, rgba(255,202,97,.07), transparent 28%),
+        rgba(255,255,255,.018);
+    }
+    .dgm-lineage-canvas::after {
+      content: "";
+      position: absolute;
+      left: 500px;
+      top: 80px;
+      bottom: 32px;
+      border-left: 1px dashed rgba(244,241,232,.15);
+    }
+    .lineage-heading {
+      position: absolute;
+      left: 28px;
+      top: 23px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      z-index: 3;
+    }
+    .lineage-heading span { color: var(--blue); }
+    .lineage-phase {
+      position: absolute;
+      top: 56px;
+      color: var(--dim);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      z-index: 3;
+    }
+    .lineage-phase.archive { left: 28px; }
+    .lineage-phase.descendant { left: 535px; }
+    .dgm-lineage-canvas svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .agent-node {
+      position: absolute;
+      width: 128px;
+      height: 106px;
+      padding: 14px 15px;
+      border: 1px solid rgba(97,213,255,.34);
+      border-radius: 15px;
+      color: var(--dgm-card-ink);
+      background: rgba(13,20,25,.95);
+      z-index: 3;
+    }
+    .agent-node::before {
+      content: "";
+      position: absolute;
+      left: -5px;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--blue);
+      transform: translateY(-50%);
+      box-shadow: 0 0 0 4px rgba(97,213,255,.10);
+    }
+    .agent-node .agent-generation {
+      display: block;
+      color: var(--dgm-card-dim);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .agent-node strong {
+      display: block;
+      margin-top: 5px;
+      color: var(--dgm-card-ink);
+      font-size: 19px;
+    }
+    .agent-node small {
+      display: block;
+      margin-top: 5px;
+      color: var(--dgm-card-muted);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .agent-node.seed { left: 32px; top: 270px; }
+    .agent-node.branch-a { left: 190px; top: 125px; }
+    .agent-node.branch-b { left: 190px; top: 390px; }
+    .agent-node.branch-a2 { left: 345px; top: 80px; }
+    .agent-node.parent { left: 345px; top: 330px; }
+    .parent-selection {
+      position: absolute;
+      left: 335px;
+      top: 320px;
+      width: 148px;
+      height: 126px;
+      border: 2px solid var(--amber);
+      border-radius: 20px;
+      box-shadow: 0 0 0 7px rgba(255,202,97,.08), 0 0 30px rgba(255,202,97,.12);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .selection-note {
+      position: absolute;
+      left: 335px;
+      top: 462px;
+      width: 148px;
+      color: var(--amber);
+      font-size: 13px;
+      line-height: 1.4;
+      text-align: right;
+      z-index: 4;
+    }
+    .selection-note strong {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--ink);
+      font-size: 15px;
+    }
+    .mutation-workbench {
+      position: absolute;
+      left: 535px;
+      top: 150px;
+      width: 230px;
+      min-height: 305px;
+      padding: 22px;
+      border: 1px solid rgba(255,202,97,.5);
+      border-radius: 20px;
+      color: var(--dgm-card-ink);
+      background: rgba(20,18,13,.96);
+      z-index: 3;
+    }
+    .mutation-workbench .workbench-kicker {
+      color: var(--amber);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .dgm-lineage-canvas .mutation-workbench h3 {
+      margin-top: 9px;
+      color: var(--dgm-card-ink);
+      font-size: 25px;
+      line-height: 1.08;
+    }
+    .mutation-workbench > p {
+      margin-top: 11px;
+      color: var(--dgm-card-muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .harness-genome {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 18px;
+    }
+    .harness-gene {
+      padding: 10px 8px;
+      border: 1px solid rgba(244,241,232,.12);
+      border-radius: 9px;
+      color: var(--dgm-card-ink);
+      font-size: 12px;
+      text-align: center;
+      background: rgba(255,255,255,.025);
+    }
+    .harness-gene.changed {
+      border-color: rgba(255,202,97,.62);
+      color: var(--amber);
+      background: rgba(255,202,97,.09);
+    }
+    .evaluation-gate {
+      position: absolute;
+      left: 800px;
+      top: 170px;
+      width: 170px;
+      padding: 18px 17px;
+      border-top: 2px solid var(--lime);
+      color: var(--dgm-card-ink);
+      background: rgba(13,19,16,.94);
+      z-index: 3;
+    }
+    .evaluation-gate span {
+      color: var(--lime);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .evaluation-gate strong {
+      display: block;
+      margin-top: 8px;
+      color: var(--dgm-card-ink);
+      font-size: 20px;
+      line-height: 1.15;
+    }
+    .evaluation-gate p {
+      margin-top: 8px;
+      color: var(--dgm-card-muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .agent-node.child {
+      left: 815px;
+      top: 390px;
+      width: 150px;
+      height: 110px;
+      border-color: rgba(185,244,93,.62);
+      box-shadow: 0 0 30px rgba(185,244,93,.08);
+    }
+    .agent-node.child::before {
+      background: var(--lime);
+      box-shadow: 0 0 0 4px rgba(185,244,93,.11);
+    }
+    .archive-return {
+      position: absolute;
+      left: 805px;
+      top: 510px;
+      width: 170px;
+      color: var(--lime);
+      font-size: 13px;
+      line-height: 1.4;
+      text-align: center;
+      z-index: 4;
+    }
+    .dgm-result {
+      position: absolute;
+      left: 540px;
+      bottom: 32px;
+      width: 220px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(244,241,232,.17);
+      z-index: 4;
+    }
+    .dgm-result span {
+      display: block;
+      color: var(--dim);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .dgm-result strong {
+      display: block;
+      margin-top: 4px;
+      color: var(--ink);
+      font-size: 28px;
+      letter-spacing: -.02em;
+    }
+    .dgm-result strong b {
+      color: var(--lime);
+      font-weight: inherit;
+    }
+    .dgm-result small {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .evo-verb.variation { border-color: var(--blue); }
+    .evo-verb.selection { border-color: var(--amber); }
+    .evo-verb.inheritance { border-color: var(--lime); }
+    .gene.blue { border-color: var(--blue); background: rgba(97,213,255,.18); }
+    .gene.amber { border-color: var(--amber); background: rgba(255,202,97,.18); }
+    .gene.faded { opacity: .25; }
+    .cycle-node.population { left: 50%; top: 4px; transform: translateX(-50%); border-color: var(--blue); }
+
+    /* Slide 32 */
+    .hero { grid-template-rows: 1fr 68px; padding-top: 68px; }
+    .hero .content {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      align-items: center;
+      gap: 70px;
+    }
+    .hero h1 { font-size: 92px; max-width: 800px; }
+    .hero.minimal-opener .content {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    .hero.minimal-opener h1 {
+      max-width: none;
+      white-space: nowrap;
+    }
+    .hero.minimal-opener .hero-sub {
+      max-width: 820px;
+      margin-top: 24px;
+    }
+    .hero.minimal-opener .footer {
+      justify-content: flex-end;
+    }
+    .hero-sub {
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 24px;
+      line-height: 1.4;
+      max-width: 630px;
+    }
+    .chapter .content {
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      text-align: center;
+    }
+    .lever-col.harness { border-color: var(--blue); }
+    .lever-col.weights { border-color: var(--violet); }
+    .lever-col.harness li::before { color: var(--blue); }
+    .lever-col.weights li::before { color: var(--violet); }
+    .time-label { border-right: 1px solid var(--line); padding-right: 28px; }
+    .time-label .big { display: block; font-size: 32px; font-weight: 780; margin-bottom: 8px; }
+    .time-label .small { color: var(--muted); font-size: 15px; line-height: 1.4; }
+    .outer .tick.em { border-color: var(--violet); }
+    .pokemon-result { display: flex; align-items: baseline; gap: 14px; }
+    .pokemon-result .hero-num { font-size: 56px; color: var(--lime); font-weight: 850; letter-spacing: -.05em; }
+    .pokemon-result .desc { color: var(--muted); font-size: 16px; line-height: 1.4; max-width: 430px; }
+    .challenge-hero .content { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 50px; }
+    .bottleneck.cognition { border-color: var(--blue); }
+    .bottleneck.governance { border-color: var(--violet); }
+    .bottleneck.cognition .icon { color: var(--blue); }
+    .bottleneck.governance .icon { color: var(--violet); }
+
+    /* Notes and references */
+    .drawer, .refs {
+      position: fixed;
+      z-index: 200;
+      background: rgba(10,12,15,.98);
+      border: 1px solid rgba(255,255,255,.15);
+      box-shadow: 0 30px 90px rgba(0,0,0,.62);
+      visibility: hidden;
+      opacity: 0;
+      transition: .25s ease;
+    }
+    .drawer {
+      left: 50%; bottom: 20px;
+      width: min(900px, calc(100vw - 32px));
+      max-height: 45vh;
+      transform: translate(-50%, 20px);
+      padding: 24px 28px;
+      overflow: auto;
+    }
+    .drawer.open, .refs.open { visibility: visible; opacity: 1; }
+    .drawer.open { transform: translate(-50%,0); }
+    .drawer h3, .refs h3 { margin-bottom: 12px; }
+    .drawer p { color: var(--muted); font-size: 17px; line-height: 1.55; }
+    .refs {
+      inset: 22px;
+      padding: 34px 42px;
+      overflow: auto;
+      transform: scale(.985);
+    }
+    .refs.open { transform: scale(1); }
+    .refs-list { display: grid; gap: 15px; margin-top: 24px; }
+    .ref {
+      display: grid; grid-template-columns: 35px 1fr; gap: 10px;
+      color: var(--muted); font-size: 16px; line-height: 1.45;
+    }
+    .ref a { color: var(--blue); text-decoration: none; }
+    .ref a:hover { text-decoration: underline; }
+    .close {
+      position: absolute; top: 18px; right: 20px;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: transparent; color: var(--ink); border: 1px solid var(--line); cursor: pointer;
+    }
+
+    /* Fragment animation */
+    .active .reveal { animation: reveal .7s both; }
+    .active .reveal.d1 { animation-delay: .12s; }
+    .active .reveal.d2 { animation-delay: .22s; }
+    .active .reveal.d3 { animation-delay: .32s; }
+    .active .reveal.d4 { animation-delay: .42s; }
+    .active .ring.r2 { animation: breathe 5s ease-in-out infinite; }
+    .active .ring.r3 { animation: breathe 7s 1s ease-in-out infinite; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    @keyframes breathe { 50% { opacity: .45; transform: translate(-50%,-50%) scale(1.025); } }
+
+
+    /* Joint optimization and future challenges */
+    .joint-memory-slide [data-joint-step],
+    .sia-joint-slide [data-sia-step],
+    .continual-joint-slide [data-continual-step],
+    .future-map-slide [data-challenge-step],
+    .closing-principle [data-closing-step] {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity .55s ease, transform .65s cubic-bezier(.2,.8,.2,1);
+    }
+    .joint-memory-slide [data-joint-step].is-visible,
+    .sia-joint-slide [data-sia-step].is-visible,
+    .continual-joint-slide [data-continual-step].is-visible,
+    .future-map-slide [data-challenge-step].is-visible,
+    .closing-principle [data-closing-step].is-visible {
+      opacity: 1;
+      transform: none;
+    }
+    .joint-memory-layout,
+    .future-map-layout {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 405px minmax(0,1fr);
+      gap: 46px;
+      align-items: center;
+    }
+    .section-copy {
+      display: grid;
+      gap: 24px;
+      align-content: center;
+    }
+    .section-copy .lead {
+      font-size: 43px;
+      line-height: 1.12;
+      letter-spacing: -.035em;
+    }
+    .section-copy .support {
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1.5;
+    }
+    .section-copy .takeaway {
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: #ffca61;
+      font-size: 18px;
+      line-height: 1.45;
+    }
+    .joint-memory-canvas {
+      position: relative;
+      width: 950px;
+      max-width: 100%;
+      height: 620px;
+      justify-self: center;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at 28% 50%, rgba(39,169,159,.12), transparent 31%),
+        radial-gradient(circle at 31% 50%, rgba(196,154,0,.08), transparent 15%),
+        rgba(255,255,255,.06);
+    }
+    .memory-canvas-title {
+      position: absolute;
+      left: 30px;
+      top: 26px;
+      color: var(--dim);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .memory-question {
+      position: absolute;
+      left: 580px;
+      top: 25px;
+      width: 315px;
+      color: #b39cff;
+      font-size: 19px;
+      font-weight: 750;
+      letter-spacing: -.01em;
+    }
+    .harness-shell {
+      position: absolute;
+      left: 54px;
+      top: 88px;
+      width: 470px;
+      height: 470px;
+      border: 3px solid #61d5ff;
+      border-radius: 50%;
+      background: rgba(39,169,159,.035);
+      box-shadow: inset 0 0 0 18px rgba(39,169,159,.035);
+    }
+    .harness-shell::before {
+      content: "NON-PARAMETRIC · HARNESS";
+      position: absolute;
+      left: 50%;
+      top: 52px;
+      padding: 2px 12px;
+      color: var(--lime);
+      background: rgba(9,11,14,.92);
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 850;
+      letter-spacing: .12em;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+    .shell-component {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 112px;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      color: var(--muted);
+      background: #11161c;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .shell-component.prompts { left: 42px; top: 98px; }
+    .shell-component.tools { right: 42px; top: 98px; }
+    .shell-component.memory { left: 42px; bottom: 90px; }
+    .shell-component.workflow { right: 42px; bottom: 90px; }
+    .weight-core {
+      position: absolute;
+      left: 169px;
+      top: 201px;
+      width: 240px;
+      height: 240px;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      border-radius: 50%;
+      color: #fffaf0;
+      text-align: center;
+      background: #15130c;
+      border: 3px solid #ffca61;
+      box-shadow: 0 0 0 12px rgba(196,154,0,.08);
+    }
+    .weight-core span {
+      display: block;
+      color: #ffca61;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .weight-core strong {
+      display: block;
+      margin-top: 7px;
+      color: #fffaf0;
+      font-size: 27px;
+      line-height: 1.08;
+    }
+    .weight-core small {
+      display: block;
+      margin-top: 9px;
+      color: #c8c1ae;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .memory-effect {
+      position: absolute;
+      left: 580px;
+      width: 315px;
+      padding: 22px 0 20px;
+      border-top: 2px solid;
+    }
+    .memory-effect.harness { top: 82px; border-color: #61d5ff; }
+    .memory-effect.weights { top: 285px; border-color: #ffca61; }
+    .memory-effect span {
+      color: var(--dim);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .memory-effect h3 {
+      margin-top: 7px;
+      color: var(--ink);
+      font-size: 25px;
+    }
+    .memory-effect p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.42;
+    }
+    .joint-bridge {
+      position: absolute;
+      left: 580px;
+      bottom: 32px;
+      width: 315px;
+      padding: 14px 18px;
+      border-left: 4px solid #b39cff;
+      color: var(--muted);
+      background: rgba(179,156,255,.08);
+      font-size: 16px;
+      line-height: 1.42;
+    }
+    .joint-bridge strong { color: #b39cff; }
+
+    .sia-joint-slide .content {
+      height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0,1fr) 390px;
+      gap: 42px;
+      align-items: center;
+    }
+    .sia-system {
+      position: relative;
+      width: 910px;
+      max-width: 100%;
+      height: 570px;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: rgba(255,255,255,.06);
+      overflow: hidden;
+    }
+    .sia-system svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .sia-node {
+      position: absolute;
+      width: 250px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #11161c;
+      z-index: 3;
+    }
+    .sia-node span,
+    .sia-update span {
+      color: var(--dim);
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .sia-node strong,
+    .sia-update strong {
+      display: block;
+      margin-top: 5px;
+      color: var(--ink);
+      font-size: 21px;
+    }
+    .sia-node p,
+    .sia-update p {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.38;
+    }
+    .sia-node.meta { left: 330px; top: 24px; border-top: 3px solid #b39cff; }
+    .sia-node.task { left: 330px; top: 173px; border-top: 3px solid #61d5ff; }
+    .sia-node.feedback { left: 330px; top: 322px; border-top: 3px solid #b39cff; }
+    .sia-trajectory {
+      position: absolute;
+      left: 54px;
+      top: 200px;
+      width: 215px;
+      padding-left: 18px;
+      border-left: 3px solid #61d5ff;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.45;
+      z-index: 3;
+    }
+    .sia-trajectory strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 19px;
+    }
+    .sia-update {
+      position: absolute;
+      width: 280px;
+      min-height: 112px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: #11161c;
+      z-index: 3;
+    }
+    .sia-update.harness { left: 56px; bottom: 24px; border: 2px solid #61d5ff; }
+    .sia-update.weights { right: 56px; bottom: 24px; border: 2px solid #ffca61; }
+    .sia-evidence {
+      display: grid;
+      gap: 18px;
+      align-content: center;
+    }
+    .sia-evidence .lead {
+      font-size: 33px;
+      line-height: 1.12;
+      letter-spacing: -.03em;
+    }
+    .sia-evidence .support {
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.45;
+    }
+    .sia-metrics {
+      display: grid;
+      gap: 10px;
+      padding-top: 4px;
+    }
+    .sia-metric {
+      display: grid;
+      grid-template-columns: 215px 1fr;
+      align-items: baseline;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+    }
+    .sia-metric strong {
+      color: var(--lime);
+      font-size: 23px;
+      white-space: nowrap;
+      letter-spacing: -.02em;
+    }
+    .sia-metric span {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.3;
+    }
+    .sia-caveat {
+      padding: 15px 17px;
+      border-left: 4px solid #ffca61;
+      color: var(--muted);
+      background: rgba(196,154,0,.08);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .sia-caveat strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+      font-size: 17px;
+    }
+
+    .continual-joint-slide .time-step {
+      font-size: 13px;
+    }
+    .continual-joint-slide .content {
+      height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0,1fr) 340px;
+      gap: 38px;
+      align-items: center;
+    }
+    .continual-loops {
+      display: grid;
+      gap: 28px;
+      align-content: center;
+    }
+    .time-band {
+      position: relative;
+      min-height: 246px;
+      padding: 24px 30px;
+      border: 1px solid var(--line);
+      border-radius: 25px;
+      background: rgba(255,255,255,.06);
+    }
+    .time-band::before {
+      content: "";
+      position: absolute;
+      left: 30px;
+      right: 30px;
+      top: 122px;
+      border-top: 2px solid var(--line);
+    }
+    .time-band.outer::before { border-color: rgba(255,202,97,.3); }
+    .continual-joint-slide .time-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+      padding-right: 0;
+      border-right: 0;
+    }
+    .time-label strong {
+      color: var(--ink);
+      font-size: 27px;
+    }
+    .time-label span {
+      color: var(--dim);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .time-flow {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(5,1fr);
+      gap: 13px;
+      align-items: center;
+      margin-top: 38px;
+    }
+    .time-step {
+      min-height: 76px;
+      display: grid;
+      place-items: center;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      color: var(--muted);
+      background: #11161c;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.28;
+    }
+    .outer .time-step { border-color: rgba(255,202,97,.38); }
+    .time-step.emphasis {
+      color: #fffaf0;
+      background: #08736b;
+      border-color: var(--lime);
+    }
+    .outer .time-step.emphasis {
+      color: #fffaf0;
+      background: #6f5700;
+      border-color: #6f5700;
+    }
+    .continual-evidence {
+      display: grid;
+      gap: 22px;
+      align-content: center;
+    }
+    .continual-evidence .lead {
+      font-size: 35px;
+      line-height: 1.14;
+      letter-spacing: -.03em;
+    }
+    .continual-joint-slide .pokemon-result {
+      display: block;
+      padding: 19px 0;
+      border-top: 2px solid #61d5ff;
+      border-bottom: 1px solid var(--line);
+    }
+    .pokemon-result strong {
+      display: block;
+      color: var(--lime);
+      font-size: 34px;
+      letter-spacing: -.03em;
+    }
+    .pokemon-result p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .capability-floor {
+      padding: 17px 18px;
+      border-left: 4px solid #ffca61;
+      color: var(--muted);
+      background: rgba(196,154,0,.08);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .capability-floor strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--ink);
+      font-size: 19px;
+    }
+
+    .challenge-system-canvas {
+      position: relative;
+      width: 970px;
+      max-width: 100%;
+      height: 610px;
+      justify-self: center;
+    }
+    .challenge-system-canvas svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .optimizer-core {
+      position: absolute;
+      left: 355px;
+      top: 167px;
+      width: 260px;
+      height: 260px;
+      display: grid;
+      place-items: center;
+      padding: 42px;
+      border-radius: 50%;
+      color: #fffaf0;
+      text-align: center;
+      background: #082623;
+      box-shadow: 0 0 0 15px rgba(39,169,159,.09);
+      z-index: 2;
+    }
+    .optimizer-core span {
+      color: #82d5ce;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .optimizer-core strong {
+      display: block;
+      margin-top: 8px;
+      color: #fffaf0;
+      font-size: 28px;
+      line-height: 1.1;
+    }
+    .challenge-pillar {
+      position: absolute;
+      width: 310px;
+      min-height: 182px;
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: #11161c;
+      z-index: 3;
+    }
+    .challenge-pillar.evaluation { left: 0; top: 22px; border-top: 3px solid #61d5ff; }
+    .challenge-pillar.cognition { right: 0; top: 22px; border-top: 3px solid #b39cff; }
+    .challenge-pillar.governance { left: 330px; bottom: 0; border-top: 3px solid #ffca61; }
+    .challenge-pillar span {
+      color: var(--dim);
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .challenge-pillar h3 {
+      margin-top: 7px;
+      color: var(--ink);
+      font-size: 25px;
+    }
+    .challenge-pillar p {
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .challenge-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 13px;
+    }
+    .challenge-tags b {
+      padding: 5px 8px;
+      border-radius: 8px;
+      color: var(--muted);
+      background: rgba(255,255,255,.06);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .closing-principle {
+      grid-template-rows: 1fr 56px;
+      background:
+        radial-gradient(circle at 73% 48%, rgba(97,213,255,.08), transparent 30%),
+        var(--bg);
+    }
+    .closing-principle .content {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 560px minmax(0,1fr);
+      gap: 74px;
+      align-items: center;
+    }
+    .closing-copy {
+      display: grid;
+      gap: 24px;
+      align-content: center;
+    }
+    .closing-copy .eyebrow { color: #61d5ff; }
+    .closing-copy h1 {
+      color: #fffaf0;
+      font-size: 66px;
+      line-height: 1.01;
+      letter-spacing: -.05em;
+    }
+    .closing-copy h1 em {
+      color: #ffca61;
+      font-style: normal;
+    }
+    .closing-copy p {
+      max-width: 510px;
+      color: #b8c1bf;
+      font-size: 20px;
+      line-height: 1.5;
+    }
+    .closing-question {
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,.16);
+      color: #fffaf0;
+      font-size: 20px;
+      line-height: 1.42;
+    }
+    .ruler-canvas {
+      position: relative;
+      width: 760px;
+      max-width: 100%;
+      height: 610px;
+      justify-self: center;
+    }
+    .editable-machine {
+      position: absolute;
+      left: 34px;
+      top: 145px;
+      width: 335px;
+      height: 335px;
+      display: grid;
+      place-items: center;
+      padding: 58px;
+      border: 2px solid #61d5ff;
+      border-radius: 50%;
+      color: #fffaf0;
+      text-align: center;
+      background: rgba(52,185,175,.06);
+      box-shadow: 0 0 0 18px rgba(52,185,175,.04);
+    }
+    .editable-machine span {
+      color: #83d8d1;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    .editable-machine strong {
+      display: block;
+      margin-top: 10px;
+      color: #fffaf0;
+      font-size: 31px;
+      line-height: 1.1;
+    }
+    .editable-machine small {
+      display: block;
+      margin-top: 12px;
+      color: #aebbb8;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .protected-ruler {
+      position: absolute;
+      right: 20px;
+      top: 62px;
+      width: 285px;
+      height: 492px;
+      padding: 32px 26px 28px 44px;
+      border-left: 5px solid #ffca61;
+      color: #fffaf0;
+      background: linear-gradient(90deg, rgba(224,184,59,.08), transparent 70%);
+    }
+    .protected-ruler::before {
+      content: "PROTECTED RULER";
+      display: block;
+      color: #ffca61;
+      font-size: 13px;
+      font-weight: 850;
+      letter-spacing: .12em;
+    }
+    .ruler-tick {
+      position: relative;
+      margin-top: 30px;
+      padding-left: 4px;
+    }
+    .ruler-tick::before {
+      content: "";
+      position: absolute;
+      left: -49px;
+      top: 11px;
+      width: 32px;
+      border-top: 2px solid #ffca61;
+    }
+    .ruler-tick strong {
+      display: block;
+      color: #fffaf0;
+      font-size: 20px;
+    }
+    .ruler-tick span {
+      display: block;
+      margin-top: 5px;
+      color: #aebbb8;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    .evidence-arrow {
+      position: absolute;
+      left: 373px;
+      top: 276px;
+      width: 80px;
+      color: #83d8d1;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.3;
+      text-align: center;
+    }
+    .evidence-arrow::after {
+      content: "→";
+      display: block;
+      margin-top: 4px;
+      color: #ffca61;
+      font-size: 38px;
+      line-height: 1;
+    }
+    .evidence-arrow b { color: #83d8d1; font-weight: 800; }
+    .closing-principle .section-number {
+      position: absolute;
+      right: 72px;
+      top: 52px;
+      color: #7c8885;
+    }
+    .closing-principle .footer { color: #7c8885; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    @media print {
+      html, body { height: auto; overflow: visible; background: #fff; }
+      .app { height: auto; }
+      .stage { position: static; width: 1600px; height: auto; transform: none !important; box-shadow: none; }
+      .slide { position: relative; width: 1600px; height: 900px; opacity: 1; visibility: visible; transform: none; break-after: page; }
+      .controls, .progress-track, .drawer, .refs { display: none !important; }
+    }
+  </style>
+</head>
+<body class="group-template">
+<main class="app" aria-label="Evolutionary Search presentation">
+  <div class="stage" id="stage">
+
+    <section class="slide hero minimal-opener active" data-number="1" aria-labelledby="s32-title">
+      <div class="content">
+        <div>
+          <h1 id="s32-title" class="reveal"><span>Evolutionary</span> <span class="accent">Search</span></h1>
+          <p class="hero-sub reveal d1">When systems can vary, compete, and inherit useful changes, improvement becomes a search process.</p>
+        </div>
+      </div>
+      <div class="footer">
+        <span class="hint"><span><span class="kbd">R</span> references</span></span>
+      </div>
+    </section>
+
+    <section class="slide term-hero search-intro" data-number="2" data-click-reveal data-max-step="2" data-step="0" aria-labelledby="s26-title">
+      <div class="content">
+        <div class="search-copy">
+          <h1 id="s26-title" class="term-word"><span class="blue">Search</span></h1>
+          <p class="term-definition">The systematic examination of possible states—starting somewhere, making allowed moves, and hoping to reach a goal.</p>
+        </div>
+        <div class="search-map" aria-label="A branching search through states from a starting point to a goal">
+          <svg viewBox="0 0 820 560" aria-hidden="true">
+            <defs><marker id="searchArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="rgba(97,213,255,.65)"/></marker></defs>
+            <path d="M138 275 C190 275 205 150 245 150 M138 275 C190 275 210 395 272 395 M319 150 C390 150 400 262 470 262 M346 395 C410 395 410 280 470 280 M544 262 C615 262 632 274 690 274" fill="none" stroke="rgba(97,213,255,.5)" stroke-width="2" marker-end="url(#searchArrow)"/>
+            <path d="M319 150 C385 150 425 82 505 82" fill="none" stroke="rgba(244,241,232,.15)" stroke-width="2" stroke-dasharray="6 7"/>
+          </svg>
+          <div class="state-node start">START</div><div class="state-node s1">STATE A</div><div class="state-node s2">STATE B</div><div class="state-node s3">STATE C</div><div class="state-node dead">DEAD END</div><div class="state-node goal">GOAL</div>
+          <p class="map-label"><strong>A search problem defines three things:</strong> the states we can represent, the moves we can make, and the condition that tells us we have arrived.</p>
+        </div>
+      </div>
+      <div class="footer controls-only"><span class="hint"><span><span class="kbd">R</span> references</span></span></div>
+    </section>
+
+    <section class="slide optimization-slide" data-number="3" data-click-reveal data-max-step="1" data-step="0" aria-labelledby="s27-title">
+      <header class="slide-header">
+        <div>
+          <div class="eyebrow">Optimization</div>
+          <h2 id="s27-title" class="sr-only">Optimization</h2>
+        </div>
+        <div class="section-number">3 / 16</div>
+      </header>
+      <div class="content optimization-bridge">
+        <p class="lead reveal">Search asks: <span class="blue">can we find an option that works?</span></p>
+        <div class="optimization-contrast" data-opt-step="1">
+          <p><span>Optimization asks</span>Among the options that work, which is better?</p>
+          <p class="optimization-bridge-note">Evolutionary search compares many options without needing to know the best answer in advance.</p>
+        </div>
+      </div>
+      <div class="footer controls-only"><span class="hint"><span><span class="kbd">R</span> references</span></span></div>
+    </section>
+
+    <section class="slide evolution-intro" data-number="4" data-click-reveal data-max-step="4" data-step="0" aria-labelledby="s28-title">
+      <header class="slide-header">
+        <div>
+          <div class="eyebrow">Evolution</div>
+          <h2 id="s28-title" class="sr-only">Evolution</h2>
+        </div>
+        <div class="section-number">4 / 16</div>
+      </header>
+      <div class="content evolution-system">
+        <div class="evolution-copy">
+          <p class="lead reveal"><span class="amber">Evolution</span> is one way to make search systematic.</p>
+          <p class="evo-question" data-evo-step="1"><strong>How?</strong> By repeating a disciplined loop over a population of alternatives.</p>
+          <p class="evo-takeaway" data-evo-step="4">Evolution does not need to know the best answer in advance.</p>
+        </div>
+        <div class="evolution-loop-card" data-evo-step="1" role="img" aria-label="A repeatable evolutionary search loop: begin with a population, generate variation, select using feedback, inherit useful traits, and repeat with the next generation.">
+          <div class="loop-kicker">A repeatable search procedure</div>
+          <svg viewBox="0 0 820 500" aria-hidden="true">
+            <defs>
+              <marker id="evoArrow28" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L0,8 L8,4 z" fill="#61d5ff"/>
+              </marker>
+            </defs>
+            <g data-evo-step="2">
+              <path d="M190 242 H215" fill="none" stroke="#61d5ff" stroke-width="2.5" marker-end="url(#evoArrow28)"/>
+            </g>
+            <g data-evo-step="3">
+              <path d="M382 242 H407" fill="none" stroke="#ffca61" stroke-width="2.5" marker-end="url(#evoArrow28)"/>
+            </g>
+            <g data-evo-step="4">
+              <path d="M574 242 H599" fill="none" stroke="#61d5ff" stroke-width="2.5" marker-end="url(#evoArrow28)"/>
+              <path d="M684 321 C684 421 136 421 108 321" fill="none" stroke="#ffca61" stroke-width="2.5" stroke-dasharray="7 8" marker-end="url(#evoArrow28)"/>
+            </g>
+          </svg>
+          <article class="evo-station population">
+            <span class="stage-no">START</span>
+            <h3>Population</h3>
+            <p>Keep several candidate states, not just one.</p>
+            <div class="evo-dots"><span class="evo-dot"></span><span class="evo-dot"></span><span class="evo-dot"></span><span class="evo-dot"></span></div>
+          </article>
+          <article class="evo-station variation" data-evo-step="2">
+            <span class="stage-no">01</span>
+            <h3 class="blue">Variation</h3>
+            <p>Create altered versions that explore nearby possibilities.</p>
+            <div class="evo-dots"><span class="evo-dot small"></span><span class="evo-dot teal"></span><span class="evo-dot"></span><span class="evo-dot gold"></span></div>
+          </article>
+          <article class="evo-station selection" data-evo-step="3">
+            <span class="stage-no">02</span>
+            <h3 class="amber">Selection</h3>
+            <p>Use feedback to favor candidates that perform better.</p>
+            <div class="evo-dots"><span class="evo-dot faded"></span><span class="evo-dot teal"></span><span class="evo-dot faded"></span><span class="evo-dot gold"></span></div>
+          </article>
+          <article class="evo-station inheritance" data-evo-step="4">
+            <span class="stage-no">03</span>
+            <h3 class="blue">Inheritance</h3>
+            <p>Carry useful traits into the next generation.</p>
+            <div class="evo-dots"><span class="evo-dot teal"></span><span class="evo-dot gold"></span><span class="evo-dot teal"></span><span class="evo-dot gold"></span></div>
+          </article>
+          <div class="next-generation" data-evo-step="4">repeat with the next generation</div>
+        </div>
+      </div>
+      <div class="footer controls-only"><span class="hint"><span><span class="kbd">R</span> references</span></span></div>
+    </section>
+
+    <section class="slide fit-slide" data-number="5" data-click-reveal data-max-step="4" data-step="0" aria-labelledby="s29-title">
+      <header class="slide-header">
+        <div>
+          <div class="eyebrow">Evolutionary search</div>
+          <h2 id="s29-title" class="sr-only">When to use evolutionary search</h2>
+        </div>
+        <div class="section-number">5 / 16</div>
+      </header>
+      <div class="content fit-layout">
+        <div class="fit-copy">
+          <p class="lead reveal">When is evolutionary search a <span class="blue">good fit?</span></p>
+          <p class="support reveal d1">Harness engineering is a good fit only when all three conditions hold.</p>
+        </div>
+        <div class="fit-conditions">
+          <article class="fit-condition" data-fit-step="1">
+            <div class="condition-no">01</div>
+            <div>
+              <h3>The search space is vast or strangely shaped</h3>
+              <p>There may be many kinds of candidate, connected by irregular and discrete moves.</p>
+            </div>
+            <div class="harness-example">
+              <span class="example-label">In a harness</span>
+              <p>Prompts, tools, memory, permissions, and workflow code combine into many possible designs.</p>
+            </div>
+          </article>
+          <article class="fit-condition" data-fit-step="2">
+            <div class="condition-no">02</div>
+            <div>
+              <h3>Direct gradient optimization is difficult</h3>
+              <p>A derivative cannot tell us how to make a discrete structural change.</p>
+            </div>
+            <div class="harness-example">
+              <span class="example-label">In a harness</span>
+              <p>“Add a retry,” “replace the parser,” or “change tool access” are edits, not smooth parameter steps.</p>
+            </div>
+          </article>
+          <article class="fit-condition" data-fit-step="3">
+            <div class="condition-no">03</div>
+            <div>
+              <h3>Candidate quality can be scored reliably</h3>
+              <p>We may not know the gradient, but we can compare complete solutions using a measurement we trust.</p>
+            </div>
+            <div class="harness-example">
+              <span class="example-label">In a harness</span>
+              <p>Run agents on held-out tasks with objective checks for success, cost, latency, or correctness.</p>
+            </div>
+          </article>
+          <div class="fit-bridge" data-fit-step="4">A harness is hard to differentiate — and searchable only when evaluation is reliable enough.</div>
+        </div>
+      </div>
+      <div class="footer controls-only"><span class="hint"><span><span class="kbd">R</span> references</span></span></div>
+    </section>
+
+    <section class="slide blackbox-slide" data-number="6" data-click-reveal data-max-step="3" data-step="0" aria-labelledby="s30-title">
+      <header class="slide-header">
+        <div>
+          <div class="eyebrow">Evaluating harness changes without gradients</div>
+          <h2 id="s30-title" class="sr-only">The evaluator can remain a black box</h2>
+        </div>
+        <div class="section-number">6 / 16</div>
+      </header>
+      <div class="content blackbox-layout">
+        <div class="blackbox-copy">
+          <p class="lead reveal">The evaluator can remain a <span class="blue">black box.</span></p>
+          <p class="support reveal d1">We do not need its gradient. We only need to observe which variations work.</p>
+          <p class="question reveal d2">Generate differences → measure outcomes → move the search</p>
+          <p class="source-note">Conceptual lens: Weng, “Evolution Strategies” (2019) [7]</p>
+        </div>
+        <div class="blackbox-board" data-blackbox-step="1">
+          <div class="board-label">Harness evolution · compare changes by their observed score</div>
+          <p class="blackbox-principle" data-blackbox-step="1">We do not need to know how the evaluator works inside. We only need a score that lets us compare changes.</p>
+                      <div class="harness-pipeline">
+            <article class="pipeline-card" data-blackbox-step="1"><h3>Current harness</h3><p>Prompts, tools, memory, control flow, and permissions.</p></article>
+            <article class="pipeline-card" data-blackbox-step="2"><h3>Propose edits</h3><p>An LLM creates plausible structural variations.</p></article>
+            <article class="pipeline-card" data-blackbox-step="3"><h3>Run evaluations</h3><p>Tests return objective scores for correctness, cost, and latency.</p></article>
+            <article class="pipeline-card" data-blackbox-step="3"><h3>Keep evidence</h3><p>Retain useful variants and use them to guide later search.</p></article>
+          </div>
+            <p class="blackbox-caveat" data-blackbox-step="3">Classical evolution strategies run the same loop on numeric vectors [7]. Here, the candidates are structured edits, not vectors.</p>
+          
+        </div>
+      </div>
+      <div class="footer controls-only"><span class="hint"><span><span class="kbd">R</span> references</span></span></div>
+    </section>
+
+    <section class="slide objective-map-slide" data-number="7" data-click-reveal data-max-step="4" data-step="0" aria-labelledby="s31-title">
+      <header class="slide-header">
+        <div>
+          <div class="eyebrow">Evolution research</div>
+          <h2 id="s31-title" class="sr-only">The evolution of objectives</h2>
+        </div>
+        <div class="section-number">7 / 16</div>
+      </header>
+      <div class="content objective-layout">
+        <div class="tier-copy">
+          <p class="lead reveal">The LLM can generate mutations. But <span class="blue">what is being evolved?</span></p>
+          <p class="support" data-objective-step="1">Follow the object that becomes the next candidate.</p>
+          <p class="takeaway" data-objective-step="4">Search techniques such as RL, demonstrations, or novelty filtering can improve the loop without changing what the candidate is.</p>
+        </div>
+        <div class="objective-frame" data-objective-step="1" role="img" aria-label="Three nested tiers defined by the object that becomes the evolutionary candidate: natural-language interface, solution program, and agent harness.">
+          <div class="frame-label">What becomes the next candidate? · a conceptual taxonomy</div>
+          <div class="scope-layer outer" data-objective-step="4">
+            <div class="scope-copy">
+              <span class="tier-index">Tier 3 · the whole agent</span>
+              <h3 class="amber">Agent harness</h3>
+              <p>Darwin Gödel Machine; DemoEvolve as demonstration-guided harness search.</p>
+            </div>
+          </div>
+          <div class="scope-layer middle" data-objective-step="3">
+            <div class="scope-copy">
+              <span class="tier-index">Tier 2</span>
+              <h3 class="blue">Solution program</h3>
+              <p>AlphaEvolve, ThetaEvolve, and ShinkaEvolve.</p>
+            </div>
+          </div>
+          <div class="scope-layer inner" data-objective-step="2">
+            <div>
+              <span class="tier-index">Tier 1 · just the prompt</span>
+              <h3>Natural-language interface</h3>
+              <p>Evolve prompts, instructions, and reflections.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer controls-only"><span class="hint"><span><span class="kbd">R</span> references</span></span></div>
+    </section>
+
+    <section class="slide language-tier-slide" data-number="8" data-click-reveal data-max-step="4" data-step="0" aria-labelledby="s32-tier-title">
+      <header class="slide-header">
+        <div>
+          <div class="eyebrow">Tier 1 · natural-language interface</div>
+          <h2 id="s32-tier-title" class="sr-only">Optimizing the natural-language interface</h2>
+        </div>
+        <div class="section-number">8 / 16</div>
+      </header>
+      <div class="content language-layout">
+        <div class="tier-copy">
+          <p class="lead reveal">Here, the thing being edited is the <span class="blue">prompt text.</span></p>
+          <p class="support reveal d1">The model weights and executable system stay fixed while the instructions evolve.</p>
+        </div>
+        <div class="language-canvas" data-language-step="1" role="img" aria-label="Promptbreeder evolves task prompts and the mutation prompts that alter them. GEPA reflects on trajectories to propose and test prompt updates.">
+          <section class="language-path promptbreeder" data-language-step="1">
+            <div class="method-heading"><h3>Promptbreeder <span class="blue">[8]</span></h3><span>Objective: better task prompts</span></div>
+            <div class="language-flow">
+              <div class="language-node">Population of task prompts</div><div class="language-arrow">→</div>
+              <div class="language-node">Evaluate fitness on training tasks</div><div class="language-arrow">→</div>
+              <div class="language-node">Select stronger instructions</div>
+            </div>
+            <div class="mutation-loop" data-language-step="2">Self-reference: the mutation prompts are evolved too.</div>
+          </section>
+          <section class="language-path gepa" data-language-step="3">
+            <div class="method-heading"><h3>GEPA <span class="amber">[9]</span></h3><span>Objective: learn prompt rules from experience</span></div>
+            <div class="language-flow">
+              <div class="language-node">Sample trajectories and tool traces</div><div class="language-arrow">→</div>
+              <div class="language-node">Reflect in natural language</div><div class="language-arrow">→</div>
+              <div class="language-node">Propose, test, and combine prompt updates</div>
+            </div>
+          </section>
+          <div class="language-synthesis" data-language-step="4">The system searches for a better prompt, while the code and the model weights stay fixed.</div>
+        </div>
+      </div>
+      <div class="footer controls-only"><span class="hint"><span><span class="kbd">R</span> references</span></span></div>
+    </section>
+
+    <section class="slide code-tier-slide" data-number="9" data-click-reveal data-max-step="4" data-step="0" aria-labelledby="s33-title">
+      <header class="slide-header">
+        <div>
+          <div class="eyebrow">Tier 2 · executable logic</div>
+          <h2 id="s33-title" class="sr-only">Optimizing executable logic</h2>
+        </div>
+        <div class="section-number">9 / 16</div>
+      </header>
+      <div class="content code-tier-layout">
+        <div class="tier-copy">
+          <p class="lead reveal">The candidate becomes <span class="blue">executable.</span></p>
+          <p class="support reveal d1">Natural language guides the search, but code becomes the object that survives or disappears.</p>
+          <p class="takeaway" data-code-step="4">We move from finding the best instruction to finding the best working program.</p>
+        </div>
+        <div class="code-canvas" data-code-step="1" role="img" aria-label="AlphaEvolve starts from a program with marked editable regions; the editable program logic is separated from the locked evaluator and task definition. LLMs generate code diffs, evaluators score the child program, a database retains promising candidates, and improved steering prompts help guide later generations.">
+          <div class="code-window" data-code-step="1">
+            <span class="code-line">def solve(problem):</span>
+            <span class="code-line">    state = initialize(problem)</span>
+            <span class="evolve-block">
+              <span class="code-line"># EVOLVE-BLOCK-START</span>
+              <span class="code-line">    candidate = search(state)</span>
+              <span class="code-line">    return improve(candidate)</span>
+              <span class="code-line"># EVOLVE-BLOCK-END</span>
+            </span>
+            <span class="code-line">def verify(result):</span>
+            <span class="code-line">    return constraints_hold(result)</span>
+            <div class="code-boundary" data-code-step="1">
+              <span class="editable-scope"><b>Editable</b>program logic between the markers</span>
+              <span class="locked-scope"><b>Locked</b>evaluator + task definition</span>
+            </div>
+          </div>
+          <div class="code-engine">
+            <article class="code-stage" data-code-step="2"><div class="stage-icon">Δ</div><div><h3>LLMs generate code diffs</h3><p>Prompts combine parent programs, inspirations, and evaluation feedback.</p></div></article>
+            <article class="code-stage" data-code-step="3"><div class="stage-icon">▶</div><div><h3>Evaluators run the child</h3><p>The candidate program is executed and scored on the task objective.</p></div></article>
+            <article class="code-stage" data-code-step="3"><div class="stage-icon">DB</div><div><h3>A program database retains evidence</h3><p>Promising programs become parents and inspirations for later generations.</p></div></article>
+            <article class="code-stage" data-code-step="4"><div class="stage-icon">P</div><div><h3>Prompts guide future edits</h3><p>The system also improves its own steering prompts (meta-prompts) so the LLM proposes better edits.</p></div></article>
+          </div>
+        </div>
+      </div>
+      <div class="footer controls-only"><span class="hint"><span><span class="kbd">R</span> references</span></span></div>
+    </section>
+
+
+
+    <section class="slide dgm-slide" data-number="10" data-click-reveal data-max-step="4" data-step="0" aria-labelledby="s35-title">
+      <header class="slide-header">
+        <div>
+          <div class="eyebrow">Tier 3 · agent harnesses</div>
+          <h2 id="s35-title" class="sr-only">Darwin Gödel Machine evolves the coding agent itself</h2>
+        </div>
+        <div class="section-number">10 / 16</div>
+      </header>
+      <div class="content harness-tier-layout">
+        <div class="tier-copy">
+          <p class="lead reveal">The candidate becomes the <span class="blue">coding agent itself.</span></p>
+          <p class="support reveal d1">A successful edit does not replace its parent. It creates a descendant with the same fixed model and a different harness.</p>
+          <p class="takeaway" data-dgm-step="4">The archive becomes a family tree of different agents built on the same model.</p>
+          <p class="limiter" data-dgm-step="4">Works best when fitness is cheap and objective. Slow or ambiguous evaluation makes the search unreliable and expensive.</p>
+        </div>
+        <div class="dgm-lineage-canvas" data-dgm-step="1" role="img" aria-label="The Darwin Gödel Machine maintains a branching archive of coding-agent lineages. It selects a parent, uses the parent's evaluation logs to edit its own harness, evaluates the resulting child agent, and adds qualified descendants back to the archive.">
+          <div class="lineage-heading">DGM: <span>an evolving lineage of coding agents</span> <b class="blue">[5]</b></div>
+          <div class="lineage-phase archive">Existing archive</div>
+          <div class="lineage-phase descendant">A new descendant</div>
+          <svg viewBox="0 0 1000 620" aria-hidden="true">
+            <defs>
+              <marker id="dgm-amber-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#ffca61"/></marker>
+              <marker id="dgm-lime-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b9f45d"/></marker>
+            </defs>
+            <g data-dgm-step="1" fill="none" stroke="#61d5ff" stroke-width="1.7" opacity=".62">
+              <path d="M160 323 C175 323 174 178 190 178"/>
+              <path d="M160 323 C175 323 174 443 190 443"/>
+              <path d="M318 178 C333 178 330 133 345 133"/>
+              <path d="M318 443 C333 443 330 383 345 383"/>
+            </g>
+            <g data-dgm-step="3" fill="none" stroke="#ffca61" stroke-width="2.2">
+              <path d="M473 383 C501 383 504 303 535 303" marker-end="url(#dgm-amber-arrow)"/>
+            </g>
+            <g data-dgm-step="4" fill="none" stroke="#b9f45d" stroke-width="2.2">
+              <path d="M765 303 C788 303 780 238 800 238" marker-end="url(#dgm-lime-arrow)"/>
+              <path d="M885 372 C885 380 890 382 890 390" marker-end="url(#dgm-lime-arrow)"/>
+            </g>
+          </svg>
+          <div class="agent-node seed" data-dgm-step="1">
+            <span class="agent-generation">Seed</span>
+            <strong>Agent 0</strong>
+            <small>fixed model + harness</small>
+          </div>
+          <div class="agent-node branch-a" data-dgm-step="1">
+            <span class="agent-generation">Generation 1</span>
+            <strong>Agent A</strong>
+            <small>one harness variant</small>
+          </div>
+          <div class="agent-node branch-b" data-dgm-step="1">
+            <span class="agent-generation">Generation 1</span>
+            <strong>Agent B</strong>
+            <small>another lineage</small>
+          </div>
+          <div class="agent-node branch-a2" data-dgm-step="1">
+            <span class="agent-generation">Generation 2</span>
+            <strong>Agent A₁</strong>
+            <small>retained descendant</small>
+          </div>
+          <div class="agent-node parent" data-dgm-step="1">
+            <span class="agent-generation">Generation 2</span>
+            <strong>Agent B₁</strong>
+            <small>performance + lineage</small>
+          </div>
+          <div class="parent-selection" data-dgm-step="2"></div>
+          <div class="selection-note" data-dgm-step="2">
+            <strong>Select a parent</strong>
+            Performance matters, but prolific lineages are discounted.
+          </div>
+          <article class="mutation-workbench" data-dgm-step="3">
+            <span class="workbench-kicker">Reads its evaluation logs</span>
+            <h3>Edits its own harness</h3>
+            <p>The parent proposes a code diff to the machinery that makes it an agent.</p>
+            <div class="harness-genome" aria-label="Editable harness components">
+              <span class="harness-gene">tools</span>
+              <span class="harness-gene changed">workflow Δ</span>
+              <span class="harness-gene">context</span>
+              <span class="harness-gene">agent code</span>
+            </div>
+          </article>
+          <article class="evaluation-gate" data-dgm-step="4">
+            <span>Empirical gate</span>
+            <strong>Evaluate the child as an agent</strong>
+            <p>Only qualified variants become possible future parents.</p>
+          </article>
+          <div class="agent-node child" data-dgm-step="4">
+            <span class="agent-generation">Generation 3</span>
+            <strong>Agent B₂</strong>
+            <small>new harness, same base model</small>
+          </div>
+          <div class="archive-return" data-dgm-step="4">Qualified descendant joins the archive</div>
+          <div class="dgm-result" data-dgm-step="4">
+            <span>Fixed Claude 3.5 Sonnet</span>
+            <strong>20% → <b>50%</b></strong>
+            <small>SWE-bench Verified</small>
+          </div>
+        </div>
+      </div>
+      <div class="footer controls-only"><span class="hint"><span><span class="kbd">R</span> references</span></span></div>
+    </section>
+
+    <section class="slide extension-tier-slide" data-number="11" data-click-reveal data-max-step="5" data-step="0" aria-labelledby="s34-title">
+      <header class="slide-header">
+        <div>
+          <div class="eyebrow">Refining evolutionary search</div>
+          <h2 id="s34-title" class="sr-only">Refining evolutionary search</h2>
+        </div>
+        <div class="section-number">11 / 16</div>
+      </header>
+      <div class="content harness-tier-layout">
+        <div class="tier-copy">
+          <p class="lead reveal">Different methods improve the <span class="blue">search loop</span> in different ways.</p>
+          <p class="support reveal d1">They change what the loop learns from, how it explores, or which evidence guides an edit.</p>
+          <p class="takeaway" data-extension-step="5">These methods refine the search process. DGM makes the whole coding agent the candidate.</p>
+        </div>
+        <div class="harness-canvas" data-extension-step="1" role="img" aria-label="Three methods refine different parts of an evolutionary search loop: ThetaEvolve helps a model learn from search, DemoEvolve adds demonstrations for diagnosis, and ShinkaEvolve improves sampling efficiency.">
+          <svg viewBox="0 0 880 560" aria-hidden="true">
+            <g data-extension-step="2"><path d="M345 226 C317 203 296 181 276 157" fill="none" stroke="#61d5ff" stroke-width="2"/></g>
+            <g data-extension-step="3"><path d="M535 226 C563 203 584 181 604 157" fill="none" stroke="#ffca61" stroke-width="2"/></g>
+            <g data-extension-step="4"><path d="M440 380 V391" fill="none" stroke="#61d5ff" stroke-width="2"/></g>
+          </svg>
+          <div class="harness-center">
+            <div>
+              <span class="foundation-label">Common pattern</span>
+              <strong>Variation → evaluation → retention</strong>
+              <span class="foundation-copy">Different papers improve a different part of this loop.</span>
+            </div>
+          </div>
+          <article class="meta-method theta" data-extension-step="2">
+            <span class="method-objective">Learn from prior search</span>
+            <h3>ThetaEvolve <span class="blue">[10]</span></h3>
+            <p>Adds in-context learning and optional test-time RL so strategies discovered during evolution can be internalized.</p>
+          </article>
+          <article class="meta-method demo" data-extension-step="3">
+            <span class="method-objective">Diagnose with demonstrations</span>
+            <h3>DemoEvolve <span class="amber">[11]</span></h3>
+            <p>Uses expert demonstrations as reference experience so a proposer can make more localizable and auditable harness edits.</p>
+          </article>
+          <article class="meta-method shinka" data-extension-step="4">
+            <span class="method-objective">Explore efficiently</span>
+            <h3>ShinkaEvolve <span class="blue">[6]</span></h3>
+            <p>Balances parent selection, rejects redundant code proposals, and adapts which LLM generates mutations.</p>
+          </article>
+        </div>
+      </div>
+      <div class="footer controls-only"><span class="hint"><span><span class="kbd">R</span> references</span></span></div>
+    </section>
+
+    <section class="slide joint-memory-slide" data-number="12" data-click-reveal data-max-step="3" data-step="0" aria-labelledby="s36-title">
+      <header class="slide-header">
+        <div>
+          <div class="eyebrow">Joint optimization</div>
+          <h2 id="s36-title" class="sr-only">Self-improvement has two places to store what it learns</h2>
+        </div>
+        <div class="section-number">12 / 16</div>
+      </header>
+      <div class="content joint-memory-layout">
+        <div class="section-copy">
+          <p class="lead reveal">Self-improvement has <span class="blue">two places</span> to remember what it learns.</p>
+          <p class="support reveal d1">DGM improved the system around a fixed model. Full self-improvement adds a second lever: changing the model itself.</p>
+          <p class="takeaway" data-joint-step="3">Joint optimization raises two design questions: which lever should change next, and how can both levers learn over time?</p>
+        </div>
+        <div class="joint-memory-canvas" data-joint-step="1" role="img" aria-label="An agent has two complementary stores of improvement. The non-parametric harness contains prompts, tools, memory, and workflow. The parametric model weights internalize domain patterns. Joint optimization chooses which layer to update from the same trajectory.">
+          <div class="memory-canvas-title">One agent · two stores of improvement</div>
+          <div class="memory-question">Where does the next lesson live?</div>
+          <div class="harness-shell" data-joint-step="1">
+            <span class="shell-component prompts">prompts</span>
+            <span class="shell-component tools">tools</span>
+            <span class="shell-component memory">memory</span>
+            <span class="shell-component workflow">workflow</span>
+          </div>
+          <div class="weight-core" data-joint-step="2">
+            <div>
+              <span>Parametric</span>
+              <strong>Model weights θ</strong>
+              <small>Lightweight adapter updates (LoRA), supervised or reinforcement learning</small>
+            </div>
+          </div>
+          <article class="memory-effect harness" data-joint-step="1">
+            <span>External and inspectable</span>
+            <h3>Changes how the agent searches and acts</h3>
+            <p>Discrete edits reshape context, orchestration, tools, and recovery behavior.</p>
+          </article>
+          <article class="memory-effect weights" data-joint-step="2">
+            <span>Internal and learned</span>
+            <h3>Changes what patterns the model can produce</h3>
+            <p>Gradient updates can internalize domain knowledge that no prompt reliably elicits.</p>
+          </article>
+          <div class="joint-bridge" data-joint-step="3"><strong>One trajectory. Two levers.</strong><br>The next two slides show two answers.</div>
+        </div>
+      </div>
+      <div class="footer controls-only"><span class="hint"><span><span class="kbd">R</span> references</span></span></div>
+    </section>
+
+    <section class="slide sia-joint-slide" data-number="13" data-click-reveal data-max-step="4" data-step="0" aria-labelledby="s37-title">
+      <header class="slide-header">
+        <div>
+          <div class="eyebrow">Joint optimization · Pattern A</div>
+          <h2 id="s37-title">Pattern A: a feedback agent chooses one lever after each run</h2>
+        </div>
+        <div class="section-number">13 / 16</div>
+      </header>
+      <div class="content">
+        <div class="sia-system" data-sia-step="1" role="img" aria-label="SIA uses a Meta-Agent to initialize a task-specific agent. A Feedback-Agent reads its trajectory and chooses either a harness update or a model-weight update before the agent runs again.">
+          <svg viewBox="0 0 910 570" aria-hidden="true">
+            <defs>
+              <marker id="sia-teal-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#61d5ff"/></marker>
+              <marker id="sia-amber-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#ffca61"/></marker>
+              <marker id="sia-violet-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b39cff"/></marker>
+            </defs>
+            <g data-sia-step="1" fill="none" stroke="#b39cff" stroke-width="2">
+              <path d="M455 105 V173" marker-end="url(#sia-violet-arrow)"/>
+              <path d="M455 265 V322" marker-end="url(#sia-violet-arrow)"/>
+              <path d="M330 220 H269" marker-end="url(#sia-teal-arrow)"/>
+            </g>
+            <g data-sia-step="2" fill="none" stroke-width="2">
+              <path d="M412 413 C374 432 315 442 270 453" stroke="#61d5ff" marker-end="url(#sia-teal-arrow)"/>
+              <path d="M498 413 C542 432 594 442 640 453" stroke="#ffca61" marker-end="url(#sia-amber-arrow)"/>
+              <path d="M196 434 C90 355 145 124 330 205" stroke="#61d5ff" marker-end="url(#sia-teal-arrow)"/>
+              <path d="M714 434 C824 350 768 125 580 205" stroke="#ffca61" marker-end="url(#sia-amber-arrow)"/>
+            </g>
+          </svg>
+          <article class="sia-node meta" data-sia-step="1">
+            <span>Initialize</span>
+            <strong>Meta-Agent</strong>
+            <p>Builds the first task-specific harness.</p>
+          </article>
+          <article class="sia-node task" data-sia-step="1">
+            <span>Execute</span>
+            <strong>Task-Specific Agent</strong>
+            <p>Runs the current harness and current model.</p>
+          </article>
+          <article class="sia-node feedback" data-sia-step="1">
+            <span>Diagnose and choose</span>
+            <strong>Feedback-Agent</strong>
+            <p>Reads the trajectory, metrics, and failure pattern.</p>
+          </article>
+          <div class="sia-trajectory" data-sia-step="1"><strong>Trajectory</strong>Prompts, responses, tool calls, results, and verifier scores.</div>
+          <article class="sia-update harness" data-sia-step="2">
+            <span>Option A</span>
+            <strong>Update the harness</strong>
+            <p>Keep weights fixed; rewrite the external machinery.</p>
+          </article>
+          <article class="sia-update weights" data-sia-step="2">
+            <span>Option B</span>
+            <strong>Update the weights</strong>
+            <p>Keep the harness fixed; train a LoRA-adapted policy.</p>
+          </article>
+        </div>
+        <div class="sia-evidence">
+          <p class="lead reveal">SIA can choose between two kinds of update. Its experiment does not isolate why the gains occurred.</p>
+          <p class="support reveal d1">The results are promising — but the model choosing the updates is stronger than the model doing the work. SIA <span class="blue">[2]</span></p>
+          <div class="sia-metrics" data-sia-step="3">
+            <div class="sia-metric"><strong>+20.1 points</strong><span>LawBench accuracy</span></div>
+            <div class="sia-metric"><strong>91.9% lower runtime</strong><span>TriMul</span></div>
+            <div class="sia-metric"><strong>+20% score</strong><span>Denoising</span></div>
+          </div>
+          <div class="sia-caveat" data-sia-step="4"><strong>Why the evidence is provisional.</strong>Claude Sonnet 4.6 proposes and selects updates; gpt-oss-120b executes. Equal-model, equal-budget controls are missing.</div>
+        </div>
+      </div>
+      <div class="footer controls-only"><span class="hint"><span><span class="kbd">R</span> references</span></span></div>
+    </section>
+
+    <section class="slide continual-joint-slide" data-number="14" data-click-reveal data-max-step="4" data-step="0" aria-labelledby="s38-title">
+      <header class="slide-header">
+        <div>
+          <div class="eyebrow">Joint optimization · Pattern B</div>
+          <h2 id="s38-title">Pattern B: nested loops update both levers without restarting the game</h2>
+        </div>
+        <div class="section-number">14 / 16</div>
+      </header>
+      <div class="content">
+        <div class="continual-loops">
+          <section class="time-band inner" data-continual-step="1">
+            <div class="time-label"><strong>Inside one continuous episode</strong><span>Harness update · periodically</span></div>
+            <div class="time-flow">
+              <div class="time-step">Agent acts</div>
+              <div class="time-step">Recent trajectory accumulates</div>
+              <div class="time-step emphasis">Find a recent failure</div>
+              <div class="time-step">Prompt · sub-agents · skills · memory</div>
+              <div class="time-step">Continue from the same state</div>
+            </div>
+          </section>
+          <section class="time-band outer" data-continual-step="2">
+            <div class="time-label"><strong>Across training iterations</strong><span>Weight update · after 256 steps</span></div>
+            <div class="time-flow">
+              <div class="time-step">Model plays</div>
+              <div class="time-step">A scorer finds weak moments</div>
+              <div class="time-step emphasis">A teacher supplies better actions</div>
+              <div class="time-step">Train the model on them</div>
+              <div class="time-step">Resume the same game</div>
+            </div>
+          </section>
+        </div>
+        <div class="continual-evidence">
+          <p class="lead reveal">The harness learns from recent experience. The model learns from repeated experience.</p>
+          <div class="pokemon-result" data-continual-step="3">
+            <strong>100% at $130</strong>
+            <p>Emerald milestones with Gemini Pro, versus 98% at $215 for the minimal harness. About 40% lower median cost. <span class="blue">[3]</span></p>
+          </div>
+          <div class="capability-floor" data-continual-step="4"><strong>A better harness does not rescue a weak model.</strong>No Flash-Lite condition beat the minimal harness <span class="blue">[3]</span>. Producing good harness edits is flat across model sizes; benefiting from them is non-monotonic — mid-tier models gain the most <span class="blue">[12]</span>.</div>
+        </div>
+      </div>
+      <div class="footer controls-only"><span class="hint"><span><span class="kbd">R</span> references</span></span></div>
+    </section>
+
+    <section class="slide future-map-slide" data-number="15" data-click-reveal data-max-step="3" data-step="0" aria-labelledby="s39-title">
+      <header class="slide-header">
+        <div>
+          <div class="eyebrow">Future challenges</div>
+          <h2 id="s39-title" class="sr-only">What makes self-improvement trustworthy?</h2>
+        </div>
+        <div class="section-number">15 / 16</div>
+      </header>
+      <div class="content future-map-layout">
+        <div class="section-copy">
+          <p class="lead reveal">The better the optimizer, the more the <span class="blue">evaluator has to be right.</span></p>
+          <p class="support reveal d1">When harnesses and weights can both change, improvement must be judged, remembered, and governed well enough to resist the optimizer.</p>
+          <p class="takeaway" data-challenge-step="3">A strong search loop makes its evaluation boundary more important, not less.</p>
+        </div>
+        <div class="challenge-system-canvas" role="img" aria-label="Three responsibilities determine whether self-improvement is trustworthy: Goodhart risks in evaluation, long-horizon learning, and governance.">
+          <svg viewBox="0 0 970 610" aria-hidden="true">
+            <g data-challenge-step="1"><path d="M310 184 C360 194 376 225 392 246" fill="none" stroke="#61d5ff" stroke-width="2"/></g>
+            <g data-challenge-step="2"><path d="M660 184 C612 196 597 224 578 246" fill="none" stroke="#b39cff" stroke-width="2"/></g>
+            <g data-challenge-step="3"><path d="M485 427 V448" fill="none" stroke="#ffca61" stroke-width="2"/></g>
+          </svg>
+          <div class="optimizer-core">
+            <div><span>Inside</span><strong>Search · mutate · train · select</strong></div>
+          </div>
+          <article class="challenge-pillar evaluation" data-challenge-step="1">
+            <span>Goodhart: can we recognize real progress?</span>
+            <h3>Evaluation integrity</h3>
+            <p>When a measure becomes a target, a system can score well without achieving the goal.</p>
+            <div class="challenge-tags"><b>weak evaluators</b><b>reward hacking</b><b>coupled updates</b></div>
+          </article>
+          <article class="challenge-pillar cognition" data-challenge-step="2">
+            <span>Can learning survive long horizons?</span>
+            <h3>Long-horizon learning</h3>
+            <p>A useful system must preserve experience, recognize failure, and optimize beyond the next visible score.</p>
+            <div class="challenge-tags"><b>memory lifecycle</b><b>negative results</b><b>long-term success</b></div>
+          </article>
+          <article class="challenge-pillar governance" data-challenge-step="3">
+            <span>Who defines the limits?</span>
+            <h3>Governance and human judgment</h3>
+            <p>Humans move up the stack to objectives, permissions, and consequential decisions rather than disappearing from the loop.</p>
+          </article>
+        </div>
+      </div>
+      <div class="footer controls-only"><span class="hint"><span><span class="kbd">R</span> references</span></span></div>
+    </section>
+
+    <section class="slide closing-principle" data-number="16" data-click-reveal data-max-step="4" data-step="0" aria-labelledby="s40-title">
+      <div class="section-number">16 / 16</div>
+      <div class="content">
+        <div class="closing-copy">
+          <div class="eyebrow">Future challenges · design principle</div>
+          <h1 id="s40-title">Improve the machinery.<br>Protect the <em>measure.</em></h1>
+          <p>The system may rewrite how it works. It should not be able to silently redefine what counts as working.</p>
+          <div class="closing-question" data-closing-step="4">Which parts of the improvement loop are we willing to make editable, and which must remain outside it?</div>
+        </div>
+        <div class="ruler-canvas" role="img" aria-label="The harness and model weights are editable, but evaluators, permissions, held-out tests, trace audits, and human checkpoints remain protected outside the editable loop.">
+          <div class="editable-machine" data-closing-step="1">
+            <div>
+              <span>Editable machinery</span>
+              <strong>Harness + model weights</strong>
+              <small>Prompts, tools, memory, workflow, agent code, and learned policy</small>
+            </div>
+          </div>
+          <div class="protected-ruler" data-closing-step="2">
+            <div class="ruler-tick"><strong>Evaluator</strong><span>Independent evidence of improvement</span></div>
+            <div class="ruler-tick"><strong>Permissions</strong><span>Explicit boundaries around consequential actions</span></div>
+            <div class="ruler-tick"><strong>Held-out tests</strong><span>Regression checks the optimizer cannot train against directly</span></div>
+            <div class="ruler-tick"><strong>Human checkpoints</strong><span>Objective changes and high-impact decisions</span></div>
+          </div>
+          <div class="evidence-arrow" data-closing-step="3">AHE · proposal + falsifiable prediction <b>[1]</b></div>
+        </div>
+      </div>
+      <div class="footer controls-only"><span class="hint"><span><span class="kbd">R</span> references</span></span></div>
+    </section>
+
+
+  </div>
+
+  <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progress"></div></div>
+  <div class="controls" aria-label="Presentation controls">
+    <button class="control" id="prev" aria-label="Previous slide">←</button>
+    <button class="control" id="next" aria-label="Next slide">→</button>
+    <button class="control" id="refsButton" aria-label="Open references">R</button>
+    <button class="control" id="fullButton" aria-label="Toggle fullscreen">⛶</button>
+  </div>
+
+  <aside class="refs" id="refsPanel" aria-label="References">
+    <button class="close" data-close="refs" aria-label="Close references">×</button>
+    <div class="eyebrow">Source list</div>
+    <h3>References</h3>
+    <div class="refs-list">
+      <div class="ref"><span>[1]</span><span>Weng, Lilian. “Harness Engineering for Self-Improvement.” <em>Lil’Log</em>, July 2026. <a href="https://lilianweng.github.io/posts/2026-07-04-harness/" target="_blank" rel="noreferrer">Open source</a></span></div>
+      <div class="ref"><span>[2]</span><span>Hebbar, Prannay, et al. “SIA: Self Improving AI with Harness &amp; Weight Updates.” arXiv:2605.27276, 2026. <a href="https://arxiv.org/abs/2605.27276" target="_blank" rel="noreferrer">Open paper</a></span></div>
+      <div class="ref"><span>[3]</span><span>Karten, Seth, et al. “Continual Harness: Online Adaptation for Self-Improving Foundation Agents.” arXiv:2605.09998, 2026. <a href="https://arxiv.org/abs/2605.09998" target="_blank" rel="noreferrer">Open paper</a></span></div>
+      <div class="ref"><span>[4]</span><span>Novikov, Alexander, et al. “AlphaEvolve: A Coding Agent for Scientific and Algorithmic Discovery.” arXiv:2506.13131, 2025. <a href="https://arxiv.org/abs/2506.13131" target="_blank" rel="noreferrer">Open paper</a></span></div>
+      <div class="ref"><span>[5]</span><span>Zhang, Jenny, et al. “Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents.” arXiv:2505.22954, 2025. <a href="https://arxiv.org/abs/2505.22954" target="_blank" rel="noreferrer">Open paper</a></span></div>
+      <div class="ref"><span>[6]</span><span>Lange, Robert Tjarko, et al. “ShinkaEvolve: Towards Open-Ended and Sample-Efficient Program Evolution.” arXiv:2509.19349, 2025. <a href="https://arxiv.org/abs/2509.19349" target="_blank" rel="noreferrer">Open paper</a></span></div>
+      <div class="ref"><span>[7]</span><span>Weng, Lilian. “Evolution Strategies.” <em>Lil’Log</em>, September 2019. <a href="https://lilianweng.github.io/posts/2019-09-05-evolution-strategies/" target="_blank" rel="noreferrer">Open source</a></span></div>
+      <div class="ref"><span>[8]</span><span>Fernando, Chrisantha, et al. “Promptbreeder: Self-Referential Self-Improvement Via Prompt Evolution.” arXiv:2309.16797, 2023. <a href="https://arxiv.org/abs/2309.16797" target="_blank" rel="noreferrer">Open paper</a></span></div>
+      <div class="ref"><span>[9]</span><span>Agrawal, Lakshya A., et al. “GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning.” arXiv:2507.19457, 2025. <a href="https://arxiv.org/abs/2507.19457" target="_blank" rel="noreferrer">Open paper</a></span></div>
+      <div class="ref"><span>[10]</span><span>Wang, Yiping, et al. “ThetaEvolve: Test-time Learning on Open Problems.” arXiv:2511.23473, 2025. <a href="https://arxiv.org/abs/2511.23473" target="_blank" rel="noreferrer">Open paper</a></span></div>
+      <div class="ref"><span>[11]</span><span>Che, Lirong, et al. “DemoEvolve: Overcoming Sparse Feedback in Agentic Harness Evolution with Demonstrations.” arXiv:2605.24539, 2026. <a href="https://arxiv.org/abs/2605.24539" target="_blank" rel="noreferrer">Open paper</a></span></div>
+      <div class="ref"><span>[12]</span><span>Lin, Minhua, et al. “Harness Updating Is Not Harness Benefit: Disentangling Evolution Capabilities in Self-Evolving LLM Agents.” arXiv:2605.30621, 2026. <a href="https://arxiv.org/abs/2605.30621" target="_blank" rel="noreferrer">Open paper</a></span></div>
+    </div>
+    <p class="citation" style="margin-top:28px">Visible claims and caveats are grounded in the cited blog and primary papers. Reference links are included for audience follow-up.</p>
+  </aside>
+  <div class="sr-only" aria-live="polite" id="announce"></div>
+</main>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const stage = document.getElementById('stage');
+  const progress = document.getElementById('progress');
+  const refsPanel = document.getElementById('refsPanel');
+  const announce = document.getElementById('announce');
+  let index = 0;
+
+  function fit() {
+    const scale = Math.min(innerWidth / 1600, innerHeight / 900);
+    stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  }
+  function fromHash() {
+    const match = location.hash.match(/slide-(\d+)/);
+    if (!match) return 0;
+    const requested = Number(match[1]);
+    const found = slides.findIndex(s => Number(s.dataset.number) === requested);
+    return found >= 0 ? found : 0;
+  }
+  function show(next, updateHash = true) {
+    next = Math.max(0, Math.min(slides.length - 1, next));
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('active', i === next);
+      slide.classList.toggle('previous', i < next);
+      slide.setAttribute('aria-hidden', i === next ? 'false' : 'true');
+    });
+    index = next;
+    progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+    const slideNo = slides[index].dataset.number;
+    const title = slides[index].querySelector('h1,h2').textContent.trim().replace(/\s+/g, ' ');
+    if (updateHash) history.replaceState(null, '', `#slide-${slideNo}`);
+    document.title = `${slideNo} · ${title} | Ramdhan Hidayat`;
+    announce.textContent = `Slide ${slideNo}: ${title}`;
+    if (slides[index].hasAttribute('data-click-reveal')) setStep(slides[index], 0, false);
+  }
+  function setStep(slide, requested, speak = true) {
+    const max = Number(slide.dataset.maxStep || 0);
+    const step = Math.max(0, Math.min(max, requested));
+    slide.dataset.step = String(step);
+    const definition = slide.querySelector('.term-definition');
+    const map = slide.querySelector('.search-map');
+    if (definition) definition.setAttribute('aria-hidden', step < 2 ? 'true' : 'false');
+    if (map) map.setAttribute('aria-hidden', step < 1 ? 'true' : 'false');
+    const optimizationElements = slide.querySelectorAll('[data-opt-step]');
+    optimizationElements.forEach(element => {
+      const visible = step >= Number(element.dataset.optStep);
+      element.classList.toggle('is-visible', visible);
+      element.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    });
+    if (slide.classList.contains('optimization-slide')) {
+      const messages = [
+        'Search finds an option that works.',
+        'Optimization compares the options that work.'
+      ];
+      if (speak) announce.textContent = messages[step];
+      return;
+    }
+    const evolutionElements = slide.querySelectorAll('[data-evo-step]');
+    evolutionElements.forEach(element => {
+      const visible = step >= Number(element.dataset.evoStep);
+      element.classList.toggle('is-visible', visible);
+      element.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    });
+    if (slide.classList.contains('evolution-intro')) {
+      const messages = [
+        'Evolution introduced as a systematic search method.',
+        'The population and repeatable loop revealed.',
+        'Variation revealed.',
+        'Selection revealed.',
+        'Inheritance and repetition revealed.'
+      ];
+      if (speak) announce.textContent = messages[step];
+      return;
+    }
+    const fitElements = slide.querySelectorAll('[data-fit-step]');
+    fitElements.forEach(element => {
+      const visible = step >= Number(element.dataset.fitStep);
+      element.classList.toggle('is-visible', visible);
+      element.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    });
+    if (slide.classList.contains('fit-slide')) {
+      const messages = [
+        'The question of when evolutionary search is useful.',
+        'The large or irregular search-space condition revealed.',
+        'The difficult-gradient condition revealed.',
+        'The reliable-evaluation condition revealed.',
+        'The connection to harness engineering revealed.'
+      ];
+      if (speak) announce.textContent = messages[step];
+      return;
+    }
+    const blackboxElements = slide.querySelectorAll('[data-blackbox-step]');
+    blackboxElements.forEach(element => {
+      const visible = step >= Number(element.dataset.blackboxStep);
+      element.classList.toggle('is-visible', visible);
+      element.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    });
+    if (slide.classList.contains('blackbox-slide')) {
+      const messages = [
+        'The evaluator introduced as a black box.',
+        'The comparison principle and the current harness revealed.',
+        'Proposed harness edits revealed.',
+        'The harness-evolution pipeline revealed.'
+      ];
+      if (speak) announce.textContent = messages[step];
+      return;
+    }
+    const objectiveElements = slide.querySelectorAll('[data-objective-step]');
+    objectiveElements.forEach(element => {
+      const visible = step >= Number(element.dataset.objectiveStep);
+      element.classList.toggle('is-visible', visible);
+      element.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    });
+    if (slide.classList.contains('objective-map-slide')) {
+      const messages = [
+        'The question of what is being evolved.',
+        'The objective-based taxonomy introduced.',
+        'Tier one, the natural-language interface, revealed.',
+        'Tier two, executable logic, revealed.',
+        'Tier three, the search mechanism and harness, revealed.'
+      ];
+      if (speak) announce.textContent = messages[step];
+      return;
+    }
+    const languageElements = slide.querySelectorAll('[data-language-step]');
+    languageElements.forEach(element => {
+      const visible = step >= Number(element.dataset.languageStep);
+      element.classList.toggle('is-visible', visible);
+      element.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    });
+    if (slide.classList.contains('language-tier-slide')) {
+      const messages = [
+        'The prompt text introduced as the editable object.',
+        'Promptbreeder task-prompt evolution revealed.',
+        'Promptbreeder mutation-prompt evolution revealed.',
+        'GEPA reflective prompt evolution revealed.',
+        'The tier-one synthesis revealed.'
+      ];
+      if (speak) announce.textContent = messages[step];
+      return;
+    }
+    const codeElements = slide.querySelectorAll('[data-code-step]');
+    codeElements.forEach(element => {
+      const visible = step >= Number(element.dataset.codeStep);
+      element.classList.toggle('is-visible', visible);
+      element.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    });
+    if (slide.classList.contains('code-tier-slide')) {
+      const messages = [
+        'Executable logic introduced as the optimization target.',
+        'The marked editable code region revealed.',
+        'LLM-generated code differences revealed.',
+        'Evaluation and the program database revealed.',
+        'Prompt evolution and the tier-two synthesis revealed.'
+      ];
+      if (speak) announce.textContent = messages[step];
+      return;
+    }
+    const extensionElements = slide.querySelectorAll('[data-extension-step]');
+    extensionElements.forEach(element => {
+      const visible = step >= Number(element.dataset.extensionStep);
+      element.classList.toggle('is-visible', visible);
+      element.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    });
+    if (slide.classList.contains('extension-tier-slide')) {
+      const messages = [
+        'Ways to refine the evolutionary search loop introduced.',
+        'The common search pattern revealed.',
+        'ThetaEvolve learning from prior search revealed.',
+        'DemoEvolve demonstration-guided diagnosis revealed.',
+        'ShinkaEvolve sampling efficiency revealed.',
+        'The comparison with DGM revealed.'
+      ];
+      if (speak) announce.textContent = messages[step];
+      return;
+    }
+    const dgmElements = slide.querySelectorAll('[data-dgm-step]');
+    dgmElements.forEach(element => {
+      const visible = step >= Number(element.dataset.dgmStep);
+      element.classList.toggle('is-visible', visible);
+      element.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    });
+    if (slide.classList.contains('dgm-slide')) {
+      const messages = [
+        'DGM introduced as evolution of the coding agent itself.',
+        'The archive of coding-agent lineages revealed.',
+        'A parent lineage is selected.',
+        'The parent edits its own harness.',
+        'The evaluated child joins the archive.'
+      ];
+      if (speak) announce.textContent = messages[step];
+      return;
+    }
+    const jointElements = slide.querySelectorAll('[data-joint-step]');
+    jointElements.forEach(element => {
+      const visible = step >= Number(element.dataset.jointStep);
+      element.classList.toggle('is-visible', visible);
+      element.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    });
+    if (slide.classList.contains('joint-memory-slide')) {
+      const messages = [
+        'Joint optimization introduced as two places to store improvement.',
+        'The non-parametric harness layer revealed.',
+        'The parametric model-weight layer revealed.',
+        'The joint optimization question revealed.'
+      ];
+      if (speak) announce.textContent = messages[step];
+      return;
+    }
+    const siaElements = slide.querySelectorAll('[data-sia-step]');
+    siaElements.forEach(element => {
+      const visible = step >= Number(element.dataset.siaStep);
+      element.classList.toggle('is-visible', visible);
+      element.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    });
+    if (slide.classList.contains('sia-joint-slide')) {
+      const messages = [
+        'SIA introduced as a feedback-controlled joint optimization loop.',
+        'The Meta-Agent, task agent, trajectory, and Feedback-Agent revealed.',
+        'Harness-update and weight-update choices revealed.',
+        "SIA's reported results revealed.",
+        'The provisional-evidence caveat revealed.'
+      ];
+      if (speak) announce.textContent = messages[step];
+      return;
+    }
+    const continualElements = slide.querySelectorAll('[data-continual-step]');
+    continualElements.forEach(element => {
+      const visible = step >= Number(element.dataset.continualStep);
+      element.classList.toggle('is-visible', visible);
+      element.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    });
+    if (slide.classList.contains('continual-joint-slide')) {
+      const messages = [
+        'Continual Harness introduced as learning at two timescales.',
+        'Reset-free harness refinement within one episode revealed.',
+        'Model-weight co-learning across training iterations revealed.',
+        'Gemini Pro cost and completion result revealed.',
+        'The model capability limit revealed.'
+      ];
+      if (speak) announce.textContent = messages[step];
+      return;
+    }
+    const challengeElements = slide.querySelectorAll('[data-challenge-step]');
+    challengeElements.forEach(element => {
+      const visible = step >= Number(element.dataset.challengeStep);
+      element.classList.toggle('is-visible', visible);
+      element.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    });
+    if (slide.classList.contains('future-map-slide')) {
+      const messages = [
+        'Future challenges introduced: evaluation, long-horizon learning, and governance.',
+        'Evaluation integrity challenges revealed.',
+        'Long-horizon learning challenges revealed.',
+        'Governance and human judgment revealed.'
+      ];
+      if (speak) announce.textContent = messages[step];
+      return;
+    }
+    const closingElements = slide.querySelectorAll('[data-closing-step]');
+    closingElements.forEach(element => {
+      const visible = step >= Number(element.dataset.closingStep);
+      element.classList.toggle('is-visible', visible);
+      element.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    });
+    if (slide.classList.contains('closing-principle')) {
+      const messages = [
+        'The closing principle introduced.',
+        'The editable machinery revealed.',
+        'The protected ruler revealed.',
+        'The evidence boundary revealed.',
+        'The closing discussion question revealed.'
+      ];
+      if (speak) announce.textContent = messages[step];
+      return;
+    }
+    if (speak) announce.textContent = step === 1
+      ? 'Search state-space diagram revealed.'
+      : step === 2
+        ? 'Search definition revealed.'
+        : 'Search title.';
+  }
+  function toggleRefs(force) {
+    const open = typeof force === 'boolean' ? force : !refsPanel.classList.contains('open');
+    refsPanel.classList.toggle('open', open);
+  }
+  function next() {
+    const slide = slides[index];
+    if (slide.hasAttribute('data-click-reveal')) {
+      const step = Number(slide.dataset.step || 0);
+      const max = Number(slide.dataset.maxStep || 0);
+      if (step < max) { setStep(slide, step + 1); return; }
+    }
+    show(index + 1);
+  }
+  function prev() {
+    const slide = slides[index];
+    if (slide.hasAttribute('data-click-reveal')) {
+      const step = Number(slide.dataset.step || 0);
+      if (step > 0) { setStep(slide, step - 1); return; }
+    }
+    const destination = Math.max(0, index - 1);
+    show(destination);
+    const prior = slides[destination];
+    if (prior.hasAttribute('data-click-reveal')) setStep(prior, Number(prior.dataset.maxStep || 0), false);
+  }
+  function fullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+
+  addEventListener('resize', fit);
+  addEventListener('hashchange', () => show(fromHash(), false));
+  stage.addEventListener('click', e => {
+    if (e.target.closest('a,button') || refsPanel.classList.contains('open')) return;
+    next();
+  });
+  addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft','ArrowUp','PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key.toLowerCase() === 'r') toggleRefs();
+    else if (e.key.toLowerCase() === 'f') fullscreen();
+    else if (e.key === 'Escape') { toggleRefs(false); }
+  });
+  let touchX = null;
+  addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, {passive:true});
+  addEventListener('touchend', e => {
+    if (touchX == null) return;
+    const delta = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(delta) > 50) delta < 0 ? next() : prev();
+    touchX = null;
+  }, {passive:true});
+  document.getElementById('prev').addEventListener('click', prev);
+  document.getElementById('next').addEventListener('click', next);
+  document.getElementById('refsButton').addEventListener('click', () => toggleRefs());
+  document.getElementById('fullButton').addEventListener('click', fullscreen);
+  document.querySelector('[data-close="refs"]').addEventListener('click', () => toggleRefs(false));
+  fit();
+  show(fromHash(), false);
+})();
+</script>
+</body>
+</html>
